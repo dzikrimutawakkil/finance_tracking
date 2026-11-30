@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/constants/category_palette.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../data/models/saving_pocket_model.dart';
@@ -12,6 +13,8 @@ class ManagePocketsView extends GetView<SavingsController> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Kelola Kantong Tabungan')),
       floatingActionButton: FloatingActionButton.extended(
@@ -22,23 +25,47 @@ class ManagePocketsView extends GetView<SavingsController> {
       body: Obx(() {
         final pockets = controller.pockets;
         if (pockets.isEmpty) {
-          return const Center(child: Text('Belum ada kantong tabungan. Tambahkan satu!'));
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.savings_outlined,
+                    size: 64,
+                    color: context.onSurfaceVariant.withOpacity(0.4),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Belum ada kantong tabungan',
+                    style: textTheme.titleMedium?.copyWith(color: context.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Tambahkan kantong pertama untuk memulai',
+                    style: textTheme.bodyMedium?.copyWith(color: context.onSurfaceVariant.withOpacity(0.7)),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton.icon(
+                    onPressed: controller.addPocket,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Tambah Kantong'),
+                  ),
+                ],
+              ),
+            ),
+          );
         }
         return ReorderableListView(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
           buildDefaultDragHandles: false,
           onReorder: controller.reorderPockets,
-          header: const Padding(
-            padding: EdgeInsets.fromLTRB(8, 0, 8, 8),
-            child: Text(
-              'Ketuk kantong untuk mengubah. Seret gagang di kanan untuk mengurutkan.',
-            ),
-          ),
           children: [
             for (var i = 0; i < pockets.length; i++)
               Padding(
                 key: ValueKey<String>(pockets[i].id),
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: _PocketManageTile(
                   pocket: pockets[i],
                   index: i,
@@ -72,6 +99,7 @@ class _PocketManageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final color = Color(pocket.colorValue);
     final icon = CategoryPalette.iconFor(pocket.iconKey);
     final ratio = pocket.progress.clamp(0.0, 1.0);
@@ -83,30 +111,31 @@ class _PocketManageTile extends StatelessWidget {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         side: BorderSide(color: color.withOpacity(0.3)),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           child: Row(
             children: [
               CircleAvatar(
+                radius: 22,
                 backgroundColor: color,
-                child: Icon(icon, color: Colors.white, size: 20),
+                child: Icon(icon, color: Colors.white, size: 22),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       pocket.name,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Row(
                       children: [
                         Expanded(
@@ -115,15 +144,18 @@ class _PocketManageTile extends StatelessWidget {
                             child: LinearProgressIndicator(
                               value: ratio,
                               minHeight: 6,
-                              color: done ? Colors.green.shade700 : color,
+                              color: done ? context.incomeColor : color,
                               backgroundColor: color.withOpacity(0.15),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 10),
                         Text(
                           '$percent%',
-                          style: TextStyle(fontWeight: FontWeight.w700, color: done ? Colors.green.shade700 : color),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: done ? context.incomeColor : color,
+                          ),
                         ),
                       ],
                     ),
@@ -131,7 +163,7 @@ class _PocketManageTile extends StatelessWidget {
                     Text(
                       '${CurrencyFormatter.format(pocket.balance)} / ${CurrencyFormatter.format(pocket.target)}'
                       '${done ? ' ✓' : '  •  Sisa ${CurrencyFormatter.format(remaining)}'}',
-                      style: Theme.of(context).textTheme.bodySmall,
+                      style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -143,17 +175,30 @@ class _PocketManageTile extends StatelessWidget {
                     tooltip: 'Tabung cepat',
                     icon: Icon(Icons.add_circle, color: color, size: 28),
                     onPressed: onQuickSave,
+                    style: IconButton.styleFrom(
+                      backgroundColor: color.withOpacity(0.1),
+                    ),
                   ),
+                  const SizedBox(height: 8),
                   IconButton(
                     tooltip: 'Hapus kantong',
-                    icon: Icon(Icons.delete_outline, color: Colors.red.shade400),
+                    icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error, size: 22),
                     onPressed: onDelete,
+                    style: IconButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.errorContainer,
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
                   ),
+                  const SizedBox(height: 8),
                   ReorderableDragStartListener(
                     index: index,
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Icon(Icons.drag_handle, color: Colors.grey),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: context.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(Icons.drag_handle, color: context.onSurfaceVariant, size: 20),
                     ),
                   ),
                 ],

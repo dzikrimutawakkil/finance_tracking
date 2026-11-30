@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../controllers/savings_controller.dart';
 import 'widgets/saving_pocket_card.dart';
@@ -10,6 +11,8 @@ class SavingsView extends GetView<SavingsController> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tabungan / Spare'),
@@ -28,46 +31,94 @@ class SavingsView extends GetView<SavingsController> {
         final saving = controller.totalSaving;
         final unallocated = controller.unallocated;
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-          children: [
-            _UnallocatedCard(
-              unallocated: unallocated,
-              income: income,
-              expense: expense,
-              saving: saving,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Kantong Tabungan',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Tombol Tabung untuk input cepat. Ketuk kartu untuk ubah target.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            if (pockets.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 32),
-                child: Center(
-                  child: Text('Belum ada kantong tabungan. Tambahkan di Kelola.'),
+        return CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _UnallocatedCard(
+                      unallocated: unallocated,
+                      income: income,
+                      expense: expense,
+                      saving: saving,
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Text(
+                          'Kantong Tabungan',
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const Spacer(),
+                        if (pockets.isNotEmpty)
+                          Text(
+                            '${pockets.length} kantong',
+                            style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Tombol Tabung untuk input cepat. Ketuk kartu untuk ubah target.',
+                      style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                 ),
               ),
-            for (final p in pockets)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: SavingPocketCard(
-                  pocket: p,
-                  onEditTarget: () => controller.editPocket(p),
-                  onDelete: () => controller.deletePocket(p),
-                  onQuickSave: () => controller.quickSave(p),
+            ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    if (pockets.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 32),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.savings_outlined,
+                                size: 64,
+                                color: context.onSurfaceVariant.withOpacity(0.4),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Belum ada kantong tabungan',
+                                style: textTheme.titleMedium?.copyWith(
+                                  color: context.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'Tambahkan kantong baru di menu Kelola',
+                                style: textTheme.bodyMedium?.copyWith(
+                                  color: context.onSurfaceVariant.withOpacity(0.7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    for (final p in pockets)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: SavingPocketCard(
+                          pocket: p,
+                          onEditTarget: () => controller.editPocket(p),
+                          onDelete: () => controller.deletePocket(p),
+                          onQuickSave: () => controller.quickSave(p),
+                        ),
+                      ),
+                    const SizedBox(height: 24),
+                  ],
                 ),
               ),
+            ),
           ],
         );
       }),
@@ -131,11 +182,11 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final negative = widget.unallocated < 0;
-    final cardColor = negative ? Colors.red.shade50 : scheme.primaryContainer;
-    final borderColor = negative ? Colors.red : Colors.transparent;
+    final cardColor = negative ? context.expenseContainer : context.savingContainer;
+    final borderColor = negative ? context.expenseColor : context.savingColor;
+    final accentColor = negative ? context.expenseColor : context.savingColor;
 
     return Card(
       elevation: 0,
@@ -161,7 +212,7 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
                       Expanded(
                         child: Text(
                           'Sisa Kas Belum Dialokasikan',
-                          style: textTheme.titleSmall,
+                          style: textTheme.titleSmall?.copyWith(color: context.onSurfaceVariant),
                         ),
                       ),
                       AnimatedBuilder(
@@ -171,7 +222,8 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
                             angle: _rotationAnimation.value * 3.14159,
                             child: Icon(
                               Icons.keyboard_arrow_down,
-                              color: textTheme.bodySmall?.color,
+                              color: context.onSurfaceVariant,
+                              size: 24,
                             ),
                           );
                         },
@@ -183,7 +235,7 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
                     CurrencyFormatter.format(widget.unallocated),
                     style: textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: negative ? Colors.red.shade700 : null,
+                      color: negative ? context.expenseColor : accentColor,
                     ),
                   ),
                 ],
@@ -198,26 +250,26 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Divider(height: 1, color: borderColor == Colors.transparent ? Colors.transparent : borderColor),
+                  Divider(height: 1, color: borderColor.withOpacity(0.3)),
                   const SizedBox(height: 12),
                   _DetailRow(
                     label: 'Pemasukan',
                     value: widget.income,
-                    color: Colors.green,
+                    color: context.incomeColor,
                     isPositive: true,
                   ),
                   const SizedBox(height: 8),
                   _DetailRow(
                     label: 'Pengeluaran',
                     value: widget.expense,
-                    color: Colors.red,
+                    color: context.expenseColor,
                     isPositive: false,
                   ),
                   const SizedBox(height: 8),
                   _DetailRow(
                     label: 'Spare Tabungan',
                     value: widget.saving,
-                    color: Colors.blue,
+                    color: context.savingColor,
                     isPositive: false,
                   ),
                 ],
@@ -257,7 +309,7 @@ class _DetailRow extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 12),
-        Text(label, style: textTheme.bodyMedium),
+        Text(label, style: textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         const Spacer(),
         Text(
           '$sign${CurrencyFormatter.format(value)}',

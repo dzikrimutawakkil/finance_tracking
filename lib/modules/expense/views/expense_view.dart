@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../controllers/expense_controller.dart';
 import 'widgets/budget_category_card.dart';
@@ -10,6 +11,8 @@ class ExpenseView extends GetView<ExpenseController> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Pengeluaran Bulanan'),
@@ -28,40 +31,59 @@ class ExpenseView extends GetView<ExpenseController> {
         final totalLimit = controller.totalLimit;
         final monthKey = controller.monthKey;
 
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            _MonthSelector(
-              label: monthLabel,
-              onPrevious: controller.previousMonth,
-              onNext: controller.nextMonth,
+        return CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _MonthSelector(
+                      label: monthLabel,
+                      onPrevious: controller.previousMonth,
+                      onNext: controller.nextMonth,
+                    ),
+                    const SizedBox(height: 16),
+                    _AnimatedTotalSummaryCard(
+                      monthKey: monthKey,
+                      spent: totalSpent,
+                      limit: totalLimit,
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Text(
+                          'Pos Pengeluaran',
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const Spacer(),
+                        if (categories.isNotEmpty)
+                          Text(
+                            '${categories.length} kategori',
+                            style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Tombol Catat untuk input cepat. Ketuk kartu untuk ubah kuota.',
+                      style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 8),
-            _AnimatedTotalSummaryCard(
-              monthKey: monthKey,
-              spent: totalSpent,
-              limit: totalLimit,
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Pos Pengeluaran',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Tombol Catat untuk input cepat. Ketuk kartu untuk ubah kuota.',
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
             // Sequential animation: old fades out completely, then new fades in
-            _AnimatedCategoryList(
-              monthKey: monthKey,
-              categories: categories,
-              controller: controller,
+            SliverToBoxAdapter(
+              child: _AnimatedCategoryList(
+                monthKey: monthKey,
+                categories: categories,
+                controller: controller,
+              ),
             ),
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         );
       }),
@@ -83,25 +105,32 @@ class _MonthSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         IconButton(
           onPressed: onPrevious,
-          icon: const Icon(Icons.chevron_left),
+          icon: const Icon(Icons.chevron_left, size: 24),
           tooltip: 'Bulan sebelumnya',
+          style: IconButton.styleFrom(
+            backgroundColor: context.surfaceContainerHighest,
+            foregroundColor: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
         ),
         Text(
           label,
-          style: Theme.of(context)
-              .textTheme
-              .titleLarge
-              ?.copyWith(fontWeight: FontWeight.w700),
+          style: textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
         ),
         IconButton(
           onPressed: onNext,
-          icon: const Icon(Icons.chevron_right),
+          icon: const Icon(Icons.chevron_right, size: 24),
           tooltip: 'Bulan berikutnya',
+          style: IconButton.styleFrom(
+            backgroundColor: context.surfaceContainerHighest,
+            foregroundColor: Theme.of(context).textTheme.bodyMedium?.color,
+          ),
         ),
       ],
     );
@@ -142,12 +171,12 @@ class _AnimatedTotalSummaryCardState extends State<_AnimatedTotalSummaryCard>
     _currentLimit = widget.limit;
 
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 500), // Half for out, half for in
+      duration: const Duration(milliseconds: 400), // Half for out, half for in
       vsync: this,
     );
 
     _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInQuart),
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic),
     );
   }
 
@@ -206,7 +235,6 @@ class _TotalSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
     final isOver = spent > limit;
@@ -215,16 +243,19 @@ class _TotalSummaryCard extends StatelessWidget {
     final overPercent = ((ratio - 1) * 100).round();
     final remaining = limit - spent;
 
-    final Color accent = isOver ? Colors.red : scheme.primary;
+    final Color accent = isOver ? context.expenseColor : Theme.of(context).primaryColor;
+    final Color cardColor = isOver ? context.expenseContainer : context.primaryContainer;
+    final Color borderColor = isOver ? context.expenseColor : Colors.transparent;
+    final Color textColor = isOver ? context.expenseColor : context.incomeColor;
 
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: isOver ? Colors.red.shade50 : scheme.primaryContainer,
+      color: cardColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(
-          color: isOver ? Colors.red : Colors.transparent,
+          color: borderColor,
           width: 1.5,
         ),
       ),
@@ -239,10 +270,9 @@ class _TotalSummaryCard extends StatelessWidget {
                   child: Text('Total Pengeluaran', style: textTheme.titleSmall),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: isOver ? Colors.red : accent.withOpacity(0.15),
+                    color: isOver ? context.expenseColor : accent.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
@@ -250,7 +280,7 @@ class _TotalSummaryCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
-                      color: isOver ? Colors.white : accent,
+                      color: isOver ? context.onExpense : accent,
                     ),
                   ),
                 ),
@@ -261,14 +291,14 @@ class _TotalSummaryCard extends StatelessWidget {
               CurrencyFormatter.format(spent),
               style: textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: isOver ? Colors.red.shade700 : null,
+                color: isOver ? context.expenseColor : null,
               ),
             ),
             Text(
               'dari pagu ${CurrencyFormatter.format(limit)}',
-              style: textTheme.bodyMedium,
+              style: textTheme.bodyMedium?.copyWith(color: context.onSurfaceVariant),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
@@ -278,15 +308,25 @@ class _TotalSummaryCard extends StatelessWidget {
                 backgroundColor: accent.withOpacity(0.18),
               ),
             ),
-            const SizedBox(height: 10),
-            Text(
-              isOver
-                  ? 'Melebihi pagu ${CurrencyFormatter.format(-remaining)}'
-                  : 'Sisa pagu ${CurrencyFormatter.format(remaining)}',
-              style: textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: isOver ? Colors.red.shade700 : null,
-              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(
+                  isOver ? Icons.warning_amber_rounded : Icons.check_circle_outline,
+                  size: 16,
+                  color: textColor,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isOver
+                      ? 'Melebihi pagu ${CurrencyFormatter.format(-remaining)}'
+                      : 'Sisa pagu ${CurrencyFormatter.format(remaining)}',
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: textColor,
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -327,12 +367,12 @@ class _AnimatedCategoryListState extends State<_AnimatedCategoryList>
     _currentCategories = widget.categories;
 
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 500), // Half for out, half for in
+      duration: const Duration(milliseconds: 400), // Half for out, half for in
       vsync: this,
     );
 
     _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInQuart),
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic),
     );
   }
 
@@ -374,19 +414,51 @@ class _AnimatedCategoryListState extends State<_AnimatedCategoryList>
       builder: (context, child) {
         return Opacity(
           opacity: _fadeAnimation.value,
-          child: Column(
-            children: [
-              for (final c in _currentCategories)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: BudgetCategoryCard(
-                    category: c,
-                    spent: widget.controller.spentFor(c.id),
-                    onTap: () => widget.controller.editLimit(c),
-                    onQuickAdd: () => widget.controller.quickAdd(c),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              children: [
+                if (_currentCategories.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 32),
+                    child: Center(
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            size: 64,
+                            color: context.onSurfaceVariant.withOpacity(0.4),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Belum ada pos pengeluaran',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              color: context.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Tambahkan pos baru di menu Kelola',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: context.onSurfaceVariant.withOpacity(0.7),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-            ],
+                for (final c in _currentCategories)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: BudgetCategoryCard(
+                      category: c,
+                      spent: widget.controller.spentFor(c.id),
+                      onTap: () => widget.controller.editLimit(c),
+                      onQuickAdd: () => widget.controller.quickAdd(c),
+                    ),
+                  ),
+              ],
+            ),
           ),
         );
       },

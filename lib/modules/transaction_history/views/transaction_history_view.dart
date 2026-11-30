@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../../core/utils/currency_formatter.dart';
 import '../../../data/models/transaction_model.dart';
 import '../controllers/transaction_history_controller.dart';
@@ -12,6 +13,8 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Riwayat Transaksi'),
@@ -57,10 +60,6 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
                   }
                   return const SizedBox.shrink();
                 }),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
               ),
             ),
           ),
@@ -80,21 +79,21 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
                   label: 'Pengeluaran',
                   selected: controller.selectedType.value == TransactionType.expense,
                   onTap: () => controller.setType(TransactionType.expense),
-                  color: Colors.red,
+                  color: context.expenseColor,
                 ),
                 const SizedBox(width: 8),
                 _FilterChip(
                   label: 'Spare',
                   selected: controller.selectedType.value == TransactionType.saving,
                   onTap: () => controller.setType(TransactionType.saving),
-                  color: Colors.blue,
+                  color: context.savingColor,
                 ),
                 const SizedBox(width: 8),
                 _FilterChip(
                   label: 'Pemasukan',
                   selected: controller.selectedType.value == TransactionType.income,
                   onTap: () => controller.setType(TransactionType.income),
-                  color: Colors.green,
+                  color: context.incomeColor,
                 ),
               ],
             ),
@@ -105,23 +104,36 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
             if (controller.startDate.value != null || controller.endDate.value != null) {
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: [
-                    Icon(Icons.date_range, size: 16, color: Colors.grey.shade600),
-                    const SizedBox(width: 8),
-                    Text(
-                      _buildDateRangeLabel(),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
-                    ),
-                    const Spacer(),
-                    TextButton(
-                      onPressed: () {
-                        controller.startDate.value = null;
-                        controller.endDate.value = null;
-                      },
-                      child: const Text('Hapus'),
-                    ),
-                  ],
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: context.primaryContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.date_range, size: 16, color: context.onPrimaryContainer),
+                      const SizedBox(width: 8),
+                      Text(
+                        _buildDateRangeLabel(),
+                        style: textTheme.bodySmall?.copyWith(color: context.onPrimaryContainer),
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () {
+                          controller.startDate.value = null;
+                          controller.endDate.value = null;
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: context.onPrimaryContainer,
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 0),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text('Hapus'),
+                      ),
+                    ],
+                  ),
                 ),
               );
             }
@@ -135,24 +147,31 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
 
               if (transactions.isEmpty) {
                 return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.receipt_long_outlined, size: 64, color: Colors.grey.shade300),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Belum ada transaksi',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.grey.shade600),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        controller.searchQuery.value.isNotEmpty
-                            ? 'Coba ubah kata kunci pencarian'
-                            : 'Transaksi akan muncul di sini setelah Anda mencatatnya',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.grey.shade500),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.receipt_long_outlined,
+                          size: 80,
+                          color: context.onSurfaceVariant.withOpacity(0.3),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Belum ada transaksi',
+                          style: textTheme.titleMedium?.copyWith(color: context.onSurfaceVariant),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          controller.searchQuery.value.isNotEmpty
+                              ? 'Coba ubah kata kunci pencarian'
+                              : 'Transaksi akan muncul di sini setelah Anda mencatatnya',
+                          style: textTheme.bodyMedium?.copyWith(color: context.onSurfaceVariant.withOpacity(0.7)),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
                 );
               }
@@ -231,7 +250,8 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? Theme.of(context).colorScheme.primary;
+    final scheme = Theme.of(context).colorScheme;
+    final effectiveColor = color ?? scheme.primary;
     return FilterChip(
       label: Text(label),
       selected: selected,
@@ -239,13 +259,15 @@ class _FilterChip extends StatelessWidget {
       selectedColor: effectiveColor.withOpacity(0.15),
       checkmarkColor: effectiveColor,
       labelStyle: TextStyle(
-        color: selected ? effectiveColor : null,
+        color: selected ? effectiveColor : context.onSurfaceVariant,
         fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
       ),
       side: BorderSide(
-        color: selected ? effectiveColor : Colors.grey.shade300,
+        color: selected ? effectiveColor : context.outlineVariant,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: context.surfaceContainerHighest,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
     );
   }
 }

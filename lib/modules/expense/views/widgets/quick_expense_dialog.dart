@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 
 class QuickExpenseResult {
@@ -51,23 +52,46 @@ class _QuickExpenseDialogState extends State<QuickExpenseDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final over = widget.remaining < 0;
+    final accentColor = over ? context.expenseColor : widget.color;
+
     return AlertDialog(
       title: Text('Catat: ${widget.categoryName}'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            over
-                ? 'Sudah melebihi kuota ${CurrencyFormatter.format(-widget.remaining)}'
-                : 'Sisa kuota ${CurrencyFormatter.format(widget.remaining)}',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: over ? Colors.red.shade700 : widget.color,
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: over ? context.expenseContainer : accentColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: over ? context.expenseColor : accentColor.withOpacity(0.3)),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  over ? Icons.warning_amber_rounded : Icons.info_outline,
+                  color: accentColor,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    over
+                        ? 'Sudah melebihi kuota ${CurrencyFormatter.format(-widget.remaining)}'
+                        : 'Sisa kuota ${CurrencyFormatter.format(widget.remaining)}',
+                    style: textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: over ? context.expenseColor : accentColor,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           TextField(
             controller: _amountController,
             autofocus: true,
@@ -78,7 +102,6 @@ class _QuickExpenseDialogState extends State<QuickExpenseDialog> {
               labelText: 'Nominal',
               prefixText: 'Rp ',
               errorText: _error,
-              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
@@ -89,7 +112,6 @@ class _QuickExpenseDialogState extends State<QuickExpenseDialog> {
             onSubmitted: (_) => _submit(),
             decoration: const InputDecoration(
               labelText: 'Catatan (opsional)',
-              border: OutlineInputBorder(),
             ),
           ),
         ],

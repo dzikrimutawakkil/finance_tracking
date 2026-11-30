@@ -68,23 +68,23 @@ class _AnimatedTabSwitcher extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 500),
-      switchInCurve: Curves.easeOutQuart,
-      switchOutCurve: Curves.easeInQuart,
+      duration: const Duration(milliseconds: 400),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
       transitionBuilder: (Widget child, Animation<double> animation) {
         final slideAnimation = Tween<Offset>(
-          begin: const Offset(0.25, 0),
+          begin: const Offset(0.15, 0),
           end: Offset.zero,
         ).animate(CurvedAnimation(
           parent: animation,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
         final fadeAnimation = Tween<double>(
           begin: 0.0,
           end: 1.0,
         ).animate(CurvedAnimation(
           parent: animation,
-          curve: Curves.easeOutQuart,
+          curve: Curves.easeOutCubic,
         ));
 
         return SlideTransition(

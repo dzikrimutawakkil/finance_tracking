@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/utils/currency_formatter.dart';
-import '../../../core/widgets/amount_dialog.dart';
 import '../../../data/models/saving_pocket_model.dart';
 import '../../../data/models/transaction_model.dart';
 import '../../../data/repositories/finance_repository.dart';

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/category_palette.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../data/models/saving_pocket_model.dart';
@@ -30,9 +31,9 @@ class SavingPocketCard extends StatelessWidget {
 
     // Warna kantong sendiri; berubah hijau hanya saat target tercapai.
     final Color base = Color(pocket.colorValue);
-    final Color accent = isComplete ? Colors.green : base;
-    final Color background = isComplete ? Colors.green.shade50 : base.withOpacity(0.08);
-    final Color borderColor = isComplete ? Colors.green : base.withOpacity(0.35);
+    final Color accent = isComplete ? context.incomeColor : base;
+    final Color background = isComplete ? context.incomeContainer : base.withOpacity(0.08);
+    final Color borderColor = isComplete ? context.incomeColor : base.withOpacity(0.35);
 
     return Card(
       elevation: 0,
@@ -53,20 +54,19 @@ class SavingPocketCard extends StatelessWidget {
               Row(
                 children: [
                   CircleAvatar(
-                    radius: 18,
+                    radius: 20,
                     backgroundColor: accent.withOpacity(0.15),
                     child: Icon(
                       CategoryPalette.iconFor(pocket.iconKey),
                       color: accent,
-                      size: 20,
+                      size: 22,
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       pocket.name,
-                      style: textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -98,12 +98,12 @@ class SavingPocketCard extends StatelessWidget {
                           CurrencyFormatter.format(balance),
                           style: textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: isComplete ? Colors.green.shade700 : null,
+                            color: isComplete ? context.incomeColor : textTheme.bodyMedium?.color,
                           ),
                         ),
                         Text(
                           'target ${CurrencyFormatter.format(target)}',
-                          style: textTheme.bodySmall,
+                          style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -113,10 +113,12 @@ class SavingPocketCard extends StatelessWidget {
                     icon: const Icon(Icons.add, size: 18),
                     label: const Text('Tabung'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
+                      backgroundColor: accent.withOpacity(0.15),
+                      foregroundColor: accent,
                       elevation: 0,
                       visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                   ),
                 ],

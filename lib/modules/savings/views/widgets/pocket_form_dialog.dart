@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/category_palette.dart';
 import '../../../../core/utils/currency_formatter.dart';
 
@@ -76,14 +77,16 @@ class _PocketFormDialogState extends State<PocketFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = CategoryPalette.colors;
-    final icons = CategoryPalette.icons;
+    final textTheme = Theme.of(context).textTheme;
+    const colors = CategoryPalette.colors;
+    const icons = CategoryPalette.icons;
 
     return AlertDialog(
       title: Text(widget.title),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
               controller: _nameController,
@@ -92,7 +95,7 @@ class _PocketFormDialogState extends State<PocketFormDialog> {
               decoration: InputDecoration(
                 labelText: 'Nama kantong',
                 errorText: _nameError,
-                border: const OutlineInputBorder(),
+                hintText: 'Mis. Darurat, Liburan, Gadget',
               ),
             ),
             const SizedBox(height: 16),
@@ -104,65 +107,68 @@ class _PocketFormDialogState extends State<PocketFormDialog> {
                 labelText: 'Target nominal',
                 prefixText: 'Rp ',
                 errorText: _targetError,
-                border: const OutlineInputBorder(),
+                hintText: 'Mis. 5000000',
               ),
             ),
-            const SizedBox(height: 16),
-            Text('Warna Card', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
+            const SizedBox(height: 20),
+            Text('Warna Card', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 10),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 10,
+              runSpacing: 10,
               children: colors.map((color) {
                 final isSelected = color.value == _selectedColorValue;
                 return GestureDetector(
                   onTap: () => setState(() => _selectedColorValue = color.value),
-                  child: Container(
-                    width: 36,
-                    height: 36,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       color: color,
                       shape: BoxShape.circle,
                       border: isSelected
-                          ? Border.all(color: Colors.white, width: 3)
+                          ? Border.all(color: Colors.white, width: 4)
                           : Border.all(color: Colors.transparent),
                       boxShadow: isSelected
-                          ? [BoxShadow(color: color.withOpacity(0.5), blurRadius: 8, spreadRadius: 2)]
+                          ? [BoxShadow(color: color.withOpacity(0.5), blurRadius: 10, spreadRadius: 2)]
                           : [],
                     ),
                     child: isSelected
-                        ? const Icon(Icons.check, color: Colors.white, size: 20)
+                        ? const Icon(Icons.check, color: Colors.white, size: 22)
                         : null,
                   ),
                 );
               }).toList(),
             ),
-            const SizedBox(height: 16),
-            Text('Ikon', style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 8),
+            const SizedBox(height: 20),
+            Text('Ikon', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 10),
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 10,
+              runSpacing: 10,
               children: icons.entries.map((entry) {
                 final isSelected = entry.key == _selectedIconKey;
+                final selectedColor = Color(_selectedColorValue);
                 return GestureDetector(
                   onTap: () => setState(() => _selectedIconKey = entry.key),
-                  child: Container(
-                    width: 44,
-                    height: 44,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? Color(_selectedColorValue).withOpacity(0.2)
-                          : Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(12),
+                          ? selectedColor.withOpacity(0.15)
+                          : context.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(14),
                       border: isSelected
-                          ? Border.all(color: Color(_selectedColorValue), width: 2)
-                          : Border.all(color: Colors.transparent),
+                          ? Border.all(color: selectedColor, width: 2.5)
+                          : Border.all(color: context.outlineVariant),
                     ),
                     child: Icon(
                       entry.value,
-                      color: isSelected ? Color(_selectedColorValue) : Colors.grey.shade600,
-                      size: 24,
+                      color: isSelected ? selectedColor : context.onSurfaceVariant,
+                      size: 26,
                     ),
                   ),
                 );

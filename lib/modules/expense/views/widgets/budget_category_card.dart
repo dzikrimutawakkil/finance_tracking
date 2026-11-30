@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/category_palette.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../data/models/budget_category_model.dart';
@@ -30,10 +31,9 @@ class BudgetCategoryCard extends StatelessWidget {
 
     // Warna pos sendiri; berubah merah hanya saat over budget.
     final Color base = Color(category.colorValue);
-    final Color accent = isOver ? Colors.red : base;
-    final Color background =
-        isOver ? Colors.red.shade50 : base.withOpacity(0.08);
-    final Color borderColor = isOver ? Colors.red : base.withOpacity(0.35);
+    final Color accent = isOver ? context.expenseColor : base;
+    final Color background = isOver ? context.expenseContainer : base.withOpacity(0.08);
+    final Color borderColor = isOver ? context.expenseColor : base.withOpacity(0.35);
 
     return Card(
       elevation: 0,
@@ -54,12 +54,12 @@ class BudgetCategoryCard extends StatelessWidget {
               Row(
                 children: [
                   CircleAvatar(
-                    radius: 18,
+                    radius: 20,
                     backgroundColor: accent.withOpacity(0.15),
                     child: Icon(
                       CategoryPalette.iconFor(category.iconKey),
                       color: accent,
-                      size: 20,
+                      size: 22,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -69,11 +69,10 @@ class BudgetCategoryCard extends StatelessWidget {
                       children: [
                         Text(
                           category.name,
-                          style: textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         if (category.subtitle.isNotEmpty)
-                          Text(category.subtitle, style: textTheme.bodySmall),
+                          Text(category.subtitle, style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant)),
                       ],
                     ),
                   ),
@@ -106,12 +105,12 @@ class BudgetCategoryCard extends StatelessWidget {
                           CurrencyFormatter.format(spent),
                           style: textTheme.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w700,
-                            color: isOver ? Colors.red.shade700 : null,
+                            color: isOver ? context.expenseColor : textTheme.bodyMedium?.color,
                           ),
                         ),
                         Text(
                           'dari ${CurrencyFormatter.format(limit)}',
-                          style: textTheme.bodySmall,
+                          style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -121,10 +120,12 @@ class BudgetCategoryCard extends StatelessWidget {
                     icon: const Icon(Icons.add, size: 18),
                     label: const Text('Catat'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: accent,
-                      foregroundColor: Colors.white,
+                      backgroundColor: accent.withOpacity(0.15),
+                      foregroundColor: accent,
                       elevation: 0,
                       visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                   ),
                 ],

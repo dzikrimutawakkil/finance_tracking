@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../app/theme/app_theme.dart';
 import '../../../../core/constants/category_palette.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../data/models/budget_category_model.dart';
@@ -91,6 +92,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final selectedColor = Color(_colorValue);
 
     return AlertDialog(
@@ -109,10 +111,10 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                 decoration: InputDecoration(
                   labelText: 'Nama pos',
                   errorText: _nameError,
-                  border: const OutlineInputBorder(),
+                  hintText: 'Mis. Makanan, Transport, Hiburan',
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               TextField(
                 controller: _limitController,
                 keyboardType: TextInputType.number,
@@ -121,80 +123,80 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                   labelText: 'Kuota bulanan',
                   prefixText: 'Rp ',
                   errorText: _limitError,
-                  border: const OutlineInputBorder(),
+                  hintText: 'Mis. 2000000',
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               TextField(
                 controller: _subtitleController,
                 decoration: const InputDecoration(
                   labelText: 'Keterangan (opsional)',
-                  border: OutlineInputBorder(),
+                  hintText: 'Mis. Belanja harian, ongkos angkot, dll',
                 ),
               ),
-              const SizedBox(height: 16),
-              const Text('Warna',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
+              Text('Warna', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 10),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   for (final c in CategoryPalette.colors)
                     GestureDetector(
                       onTap: () => setState(() => _colorValue = c.value),
-                      child: Container(
-                        width: 36,
-                        height: 36,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 40,
+                        height: 40,
                         decoration: BoxDecoration(
                           color: c,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: _colorValue == c.value
-                                ? Colors.black87
-                                : Colors.transparent,
-                            width: 3,
+                            color: _colorValue == c.value ? Colors.white : Colors.transparent,
+                            width: 4,
                           ),
+                          boxShadow: _colorValue == c.value
+                              ? [BoxShadow(color: c.withOpacity(0.5), blurRadius: 10, spreadRadius: 2)]
+                              : [],
                         ),
                         child: _colorValue == c.value
-                            ? const Icon(Icons.check,
-                                color: Colors.white, size: 18)
+                            ? const Icon(Icons.check, color: Colors.white, size: 22)
                             : null,
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
-              const Text('Ikon',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
+              Text('Ikon', style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 10),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   for (final entry in CategoryPalette.icons.entries)
                     GestureDetector(
                       onTap: () => setState(() => _iconKey = entry.key),
-                      child: Container(
-                        width: 40,
-                        height: 40,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
                           color: _iconKey == entry.key
-                              ? selectedColor.withOpacity(0.18)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
+                              ? selectedColor.withOpacity(0.15)
+                              : context.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: _iconKey == entry.key
                                 ? selectedColor
-                                : Colors.grey.shade300,
-                            width: _iconKey == entry.key ? 2 : 1,
+                                : context.outlineVariant,
+                            width: _iconKey == entry.key ? 2.5 : 1.5,
                           ),
                         ),
                         child: Icon(
                           entry.value,
                           color: _iconKey == entry.key
                               ? selectedColor
-                              : Colors.grey.shade700,
+                              : context.onSurfaceVariant,
                         ),
                       ),
                     ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../data/models/transaction_model.dart';
 
@@ -25,19 +26,20 @@ class TransactionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final isIncome = transaction.type == TransactionType.income;
-    final amountColor = isIncome ? Colors.green : Colors.red;
+    final amountColor = isIncome ? context.incomeColor : context.expenseColor;
     final amountPrefix = isIncome ? '+ ' : '- ';
 
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: context.outlineVariant),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -47,12 +49,12 @@ class TransactionTile extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: typeColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      color: typeColor.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(typeIcon, color: typeColor, size: 20),
+                    child: Icon(typeIcon, color: typeColor, size: 22),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -61,13 +63,11 @@ class TransactionTile extends StatelessWidget {
                       children: [
                         Text(
                           getTargetName(transaction),
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         Text(
                           typeLabel,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: textTheme.bodySmall?.copyWith(
                             color: typeColor,
                             fontWeight: FontWeight.w500,
                           ),
@@ -80,16 +80,14 @@ class TransactionTile extends StatelessWidget {
                     children: [
                       Text(
                         '$amountPrefix${CurrencyFormatter.format(transaction.amount)}',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: amountColor,
                         ),
                       ),
                       Text(
                         CurrencyFormatter.dateTimeLabel(transaction.date),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Colors.grey.shade600,
-                        ),
+                        style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -101,19 +99,17 @@ class TransactionTile extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade50,
-                    borderRadius: BorderRadius.circular(8),
+                    color: context.surfaceContainerHighest.withOpacity(0.5),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.note_alt_outlined, size: 16, color: Colors.grey.shade600),
+                      Icon(Icons.note_alt_outlined, size: 16, color: context.onSurfaceVariant),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           transaction.note,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.grey.shade700,
-                          ),
+                          style: textTheme.bodyMedium?.copyWith(color: context.onSurfaceVariant),
                         ),
                       ),
                     ],
@@ -129,7 +125,8 @@ class TransactionTile extends StatelessWidget {
                     icon: const Icon(Icons.edit, size: 18),
                     label: const Text('Ubah'),
                     style: TextButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Theme.of(context).primaryColor,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -138,7 +135,8 @@ class TransactionTile extends StatelessWidget {
                     icon: const Icon(Icons.delete_outline, size: 18),
                     label: const Text('Hapus'),
                     style: TextButton.styleFrom(
-                      foregroundColor: Colors.red,
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     ),
                   ),
                 ],

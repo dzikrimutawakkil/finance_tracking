@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../../app/theme/app_theme.dart';
 import '../../controllers/transaction_history_controller.dart';
 
 class FilterBottomSheet extends GetView<TransactionHistoryController> {
@@ -8,15 +9,17 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return DraggableScrollableSheet(
       initialChildSize: 0.5,
-      minChildSize: 0.3,
+      minChildSize: 0.35,
       maxChildSize: 0.9,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
             children: [
@@ -26,20 +29,18 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: context.onSurfaceVariant.withOpacity(0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               // Header
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 child: Row(
                   children: [
                     Text(
                       'Filter Transaksi',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const Spacer(),
                     TextButton(
@@ -52,21 +53,19 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                   ],
                 ),
               ),
-              const Divider(height: 1),
+              Divider(height: 1, color: context.outlineVariant),
               // Content
               Expanded(
                 child: ListView(
                   controller: scrollController,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   children: [
                     // Date Range
                     Text(
                       'Rentang Tanggal',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Row(
                       children: [
                         Expanded(
@@ -92,9 +91,7 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                     // Quick date presets
                     Text(
                       'Preset Cepat',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     Wrap(
@@ -145,9 +142,7 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                     // Type filter
                     Text(
                       'Tipe Transaksi',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: 12),
                     Obx(() => Wrap(
@@ -158,23 +153,24 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                           label: 'Semua',
                           selected: controller.selectedType.value == 'all',
                           onTap: () => controller.setType('all'),
+                          color: Theme.of(context).primaryColor,
                         ),
                         _TypeFilterChip(
                           label: 'Pengeluaran',
                           selected: controller.selectedType.value == 'expense',
-                          color: Colors.red,
+                          color: context.expenseColor,
                           onTap: () => controller.setType('expense'),
                         ),
                         _TypeFilterChip(
                           label: 'Spare',
                           selected: controller.selectedType.value == 'saving',
-                          color: Colors.blue,
+                          color: context.savingColor,
                           onTap: () => controller.setType('saving'),
                         ),
                         _TypeFilterChip(
                           label: 'Pemasukan',
                           selected: controller.selectedType.value == 'income',
-                          color: Colors.green,
+                          color: context.incomeColor,
                           onTap: () => controller.setType('income'),
                         ),
                       ],
@@ -184,7 +180,7 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
               ),
               // Apply button
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -192,7 +188,7 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: const Text('Terapkan Filter', style: TextStyle(fontSize: 16)),
@@ -223,16 +219,18 @@ class _DateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: label,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
           suffixIcon: date != null
               ? IconButton(
-                  icon: const Icon(Icons.clear, size: 20),
+                  icon: Icon(Icons.clear, size: 20, color: context.onSurfaceVariant),
                   onPressed: onClear,
                   tooltip: 'Hapus',
                 )
@@ -242,8 +240,8 @@ class _DateField extends StatelessWidget {
           date != null
               ? '${date!.day}/${date!.month}/${date!.year}'
               : 'Pilih tanggal',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: date != null ? null : Colors.grey.shade500,
+          style: textTheme.bodyMedium?.copyWith(
+            color: date != null ? Theme.of(context).textTheme.bodyMedium?.color : context.onSurfaceVariant.withOpacity(0.6),
           ),
         ),
       ),
@@ -266,11 +264,13 @@ class _PresetChip extends StatelessWidget {
     return ActionChip(
       label: Text(label),
       onPressed: onTap,
-      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+      backgroundColor: context.primaryContainer,
       labelStyle: TextStyle(
-        color: Theme.of(context).colorScheme.onPrimaryContainer,
+        color: context.onPrimaryContainer,
         fontWeight: FontWeight.w500,
       ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      side: BorderSide(color: context.outlineVariant),
     );
   }
 }
@@ -278,34 +278,35 @@ class _PresetChip extends StatelessWidget {
 class _TypeFilterChip extends StatelessWidget {
   final String label;
   final bool selected;
-  final Color? color;
+  final Color color;
   final VoidCallback onTap;
 
   const _TypeFilterChip({
     Key? key,
     required this.label,
     required this.selected,
-    this.color,
+    required this.color,
     required this.onTap,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? Theme.of(context).colorScheme.primary;
     return FilterChip(
       label: Text(label),
       selected: selected,
       onSelected: (_) => onTap(),
-      selectedColor: effectiveColor.withOpacity(0.15),
-      checkmarkColor: effectiveColor,
+      selectedColor: color.withOpacity(0.15),
+      checkmarkColor: color,
       labelStyle: TextStyle(
-        color: selected ? effectiveColor : null,
+        color: selected ? color : context.onSurfaceVariant,
         fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
       ),
       side: BorderSide(
-        color: selected ? effectiveColor : Colors.grey.shade300,
+        color: selected ? color : context.outlineVariant,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: context.surfaceContainerHighest,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     );
   }
 }
