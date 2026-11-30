@@ -178,11 +178,6 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Get.toNamed('/transaction-input'),
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah Transaksi'),
-      ),
     );
   }
 

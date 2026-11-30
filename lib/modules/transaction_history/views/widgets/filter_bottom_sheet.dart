@@ -70,21 +70,21 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                     Row(
                       children: [
                         Expanded(
-                          child: _DateField(
+                          child: Obx(() => _DateField(
                             label: 'Dari Tanggal',
                             date: controller.startDate.value,
                             onTap: () => controller.pickStartDate(context),
                             onClear: () => controller.startDate.value = null,
-                          ),
+                          )),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: _DateField(
+                          child: Obx(() => _DateField(
                             label: 'Sampai Tanggal',
                             date: controller.endDate.value,
                             onTap: () => controller.pickEndDate(context),
                             onClear: () => controller.endDate.value = null,
-                          ),
+                          )),
                         ),
                       ],
                     ),
@@ -113,9 +113,12 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                           label: 'Minggu Ini',
                           onTap: () {
                             final now = DateTime.now();
-                            final start = now.subtract(Duration(days: now.weekday - 1));
-                            controller.startDate.value = DateTime(start.year, start.month, start.day);
-                            controller.endDate.value = DateTime(now.year, now.month, now.day, 23, 59, 59);
+                            // Senin = 1, Minggu = 7. Hitung hari ke Senin lalu (0=Senin, 6=Minggu)
+                            final daysToMonday = (now.weekday - 1) % 7;
+                            final startOfWeek = now.subtract(Duration(days: daysToMonday));
+                            final endOfWeek = startOfWeek.add(const Duration(days: 6));
+                            controller.startDate.value = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
+                            controller.endDate.value = DateTime(endOfWeek.year, endOfWeek.month, endOfWeek.day, 23, 59, 59);
                           },
                         ),
                         _PresetChip(
@@ -147,7 +150,7 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Wrap(
+                    Obx(() => Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
@@ -175,7 +178,7 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                           onTap: () => controller.setType('income'),
                         ),
                       ],
-                    ),
+                    )),
                   ],
                 ),
               ),
