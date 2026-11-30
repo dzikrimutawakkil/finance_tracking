@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../expense/views/expense_view.dart';
 import '../../savings/views/savings_view.dart';
+import '../../transaction_history/views/transaction_history_view.dart';
 import '../../transaction_input/views/transaction_input_view.dart';
 import '../controllers/home_controller.dart';
 
@@ -19,6 +20,7 @@ class HomeView extends GetView<HomeController> {
           children: const [
             ExpenseView(),
             SavingsView(),
+            TransactionHistoryView(),
             TransactionInputView(),
           ],
         ),
@@ -35,6 +37,11 @@ class HomeView extends GetView<HomeController> {
               icon: Icon(Icons.savings_outlined),
               selectedIcon: Icon(Icons.savings),
               label: 'Tabungan',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history),
+              label: 'Riwayat',
             ),
             NavigationDestination(
               icon: Icon(Icons.add_circle_outline),

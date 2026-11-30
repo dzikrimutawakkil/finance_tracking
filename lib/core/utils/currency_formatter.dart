@@ -29,6 +29,10 @@ class CurrencyFormatter {
   /// "5 Mar 2027"
   static String dateLabel(DateTime date) =>
       DateFormat('d MMM yyyy', 'id_ID').format(date);
+
+  /// "5 Mar 2027 14:30"
+  static String dateTimeLabel(DateTime date) =>
+      DateFormat('d MMM yyyy HH:mm', 'id_ID').format(date);
 }
 
 /// Formatter input angka dengan pemisah ribuan ("2.000.000").

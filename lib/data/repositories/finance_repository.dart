@@ -261,4 +261,45 @@ class FinanceRepository extends GetxService {
       }
     }
   }
+
+  /// Update transaksi yang sudah ada. Saldo kantong dikoreksi selisihnya.
+  Future<void> updateTransaction(TransactionModel updatedTx) async {
+    final index = transactions.indexWhere((t) => t.id == updatedTx.id);
+    if (index < 0) return;
+    final oldTx = transactions[index];
+
+    // Jika tipe saving, koreksi saldo kantong berdasarkan selisih amount
+    if (oldTx.type == TransactionType.saving && updatedTx.type == TransactionType.saving) {
+      final pIndex = pockets.indexWhere((p) => p.id == updatedTx.targetId);
+      if (pIndex >= 0) {
+        final diff = updatedTx.amount - oldTx.amount;
+        final updated = pockets[pIndex]
+            .copyWith(balance: pockets[pIndex].balance + diff);
+        await _storage.pocketsBox.put(updated.id, updated.toMap());
+        pockets[pIndex] = updated;
+      }
+    } else if (oldTx.type == TransactionType.saving && updatedTx.type != TransactionType.saving) {
+      // Dari saving ke non-saving: kurangi saldo kantong lama
+      final pIndex = pockets.indexWhere((p) => p.id == oldTx.targetId);
+      if (pIndex >= 0) {
+        final updated = pockets[pIndex]
+            .copyWith(balance: pockets[pIndex].balance - oldTx.amount);
+        await _storage.pocketsBox.put(updated.id, updated.toMap());
+        pockets[pIndex] = updated;
+      }
+    } else if (oldTx.type != TransactionType.saving && updatedTx.type == TransactionType.saving) {
+      // Dari non-saving ke saving: tambah saldo kantong baru
+      final pIndex = pockets.indexWhere((p) => p.id == updatedTx.targetId);
+      if (pIndex >= 0) {
+        final updated = pockets[pIndex]
+            .copyWith(balance: pockets[pIndex].balance + updatedTx.amount);
+        await _storage.pocketsBox.put(updated.id, updated.toMap());
+        pockets[pIndex] = updated;
+      }
+    }
+
+    await _storage.transactionsBox.put(updatedTx.id, updatedTx.toMap());
+    transactions[index] = updatedTx;
+    transactions.sort((a, b) => b.date.compareTo(a.date));
+  }
 }

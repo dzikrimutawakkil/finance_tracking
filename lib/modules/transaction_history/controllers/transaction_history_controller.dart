@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import '../../../data/models/budget_category_model.dart';
+import '../../../data/models/saving_pocket_model.dart';
+import '../../../data/models/transaction_model.dart';
+import '../../../data/repositories/finance_repository.dart';
+
+class TransactionHistoryController extends GetxController {
+  final FinanceRepository _repo = Get.find<FinanceRepository>();
+
+  final RxList<TransactionModel> filteredTransactions = <TransactionModel>[].obs;
+  final RxString searchQuery = ''.obs;
+  final RxString selectedType = 'all'.obs; // all, expense, saving, income
+  final Rx<DateTime?> startDate = Rx<DateTime?>(null);
+  final Rx<DateTime?> endDate = Rx<DateTime?>(null);
+
+  List<BudgetCategoryModel> get categories => _repo.categories.toList();
+  List<SavingPocketModel> get pockets => _repo.pockets.toList();
+
+  @override
+  void onInit() {
+    super.onInit();
+    _applyFilters();
+    ever(_repo.transactions, (_) => _applyFilters());
+    ever(searchQuery, (_) => _applyFilters());
+    ever(selectedType, (_) => _applyFilters());
+    ever(startDate, (_) => _applyFilters());
+    ever(endDate, (_) => _applyFilters());
+  }
+
+  void _applyFilters() {
+    List<TransactionModel> result = _repo.transactions.toList();
+
+    // Filter by search query (note)
+    if (searchQuery.value.isNotEmpty) {
+      final query = searchQuery.value.toLowerCase();
+      result = result.where((t) => t.note.toLowerCase().contains(query)).toList();
+    }
+
+    // Filter by type
+    if (selectedType.value != 'all') {
+      result = result.where((t) => t.type == selectedType.value).toList();
+    }
+
+    // Filter by date range
+    if (startDate.value != null) {
+      result = result.where((t) => t.date.isAfter(startDate.value!.subtract(const Duration(days: 1)))).toList();
+    }
+    if (endDate.value != null) {
+      final endOfDay = DateTime(endDate.value!.year, endDate.value!.month, endDate.value!.day, 23, 59, 59);
+      result = result.where((t) => t.date.isBefore(endOfDay.add(const Duration(days: 1)))).toList();
+    }
+
+    // Sort by date descending (newest first)
+    result.sort((a, b) => b.date.compareTo(a.date));
+
+    filteredTransactions.assignAll(result);
+  }
+
+  void setSearchQuery(String query) => searchQuery.value = query;
+
+  void setType(String type) => selectedType.value = type;
+
+  Future<void> pickStartDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: startDate.value ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) startDate.value = picked;
+  }
+
+  Future<void> pickEndDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: endDate.value ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) endDate.value = picked;
+  }
+
+  void clearFilters() {
+    searchQuery.value = '';
+    selectedType.value = 'all';
+    startDate.value = null;
+    endDate.value = null;
+  }
+
+  Future<void> editTransaction(TransactionModel transaction) async {
+    final updated = await Get.toNamed(
+      '/transaction-edit',
+      arguments: transaction,
+    ) as TransactionModel?;
+
+    if (updated != null) {
+      await _repo.updateTransaction(updated);
+      Get.snackbar(
+        'Berhasil',
+        'Transaksi diperbarui',
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(12),
+      );
+    }
+  }
+
+  Future<void> deleteTransaction(String id) async {
+    final confirm = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Hapus Transaksi?'),
+        content: const Text('Transaksi ini akan dihapus permanen. Lanjutkan?'),
+        actions: [
+          TextButton(onPressed: () => Get.back(result: false), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Get.back(result: true),
+            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      await _repo.deleteTransaction(id);
+      Get.snackbar(
+        'Berhasil',
+        'Transaksi dihapus',
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(12),
+      );
+    }
+  }
+
+  String getTypeLabel(String type) {
+    switch (type) {
+      case TransactionType.expense:
+        return 'Pengeluaran';
+      case TransactionType.saving:
+        return 'Spare';
+      case TransactionType.income:
+        return 'Pemasukan';
+      default:
+        return type;
+    }
+  }
+
+  Color getTypeColor(String type) {
+    switch (type) {
+      case TransactionType.expense:
+        return Colors.red;
+      case TransactionType.saving:
+        return Colors.blue;
+      case TransactionType.income:
+        return Colors.green;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  IconData getTypeIcon(String type) {
+    switch (type) {
+      case TransactionType.expense:
+        return Icons.arrow_upward;
+      case TransactionType.saving:
+        return Icons.savings;
+      case TransactionType.income:
+        return Icons.arrow_downward;
+      default:
+        return Icons.help;
+    }
+  }
+}
