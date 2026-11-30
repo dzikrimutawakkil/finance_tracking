@@ -36,6 +36,14 @@ class CategoryPalette {
     'fun': Icons.movie,
     'gift': Icons.card_giftcard,
     'book': Icons.menu_book,
+    'savings': Icons.savings,
+    'wallet': Icons.account_balance_wallet,
+    'bank': Icons.account_balance,
+    'investment': Icons.trending_up,
+    'emergency': Icons.emergency_share,
+    'travel': Icons.flight,
+    'education': Icons.school,
+    'car': Icons.directions_car,
     'default': Icons.category,
   };
 

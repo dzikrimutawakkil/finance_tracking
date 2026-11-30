@@ -69,12 +69,16 @@ class FinanceRepository extends GetxService {
         name: 'Tabungan Nikah (Porsi Mandiri)',
         target: 48000000,
         createdAt: now,
+        colorValue: 0xFF8E24AA, // ungu
+        iconKey: 'gift',
       ),
       SavingPocketModel(
         id: 'pocket_rumah',
         name: 'Buyback Rumah (2027–2028)',
         target: 51905000,
         createdAt: now + 1,
+        colorValue: 0xFF43A047, // hijau
+        iconKey: 'home',
       ),
     ];
     for (final p in defaultPockets) {
@@ -191,13 +195,15 @@ class FinanceRepository extends GetxService {
   }
 
   // ----------------------------------------------------------- pockets
-  Future<void> addPocket(String name, int target) async {
+  Future<void> addPocket(String name, int target, int colorValue, String iconKey) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     final pocket = SavingPocketModel(
       id: 'pocket_$now',
       name: name,
       target: target,
       createdAt: now,
+      colorValue: colorValue,
+      iconKey: iconKey,
     );
     await _storage.pocketsBox.put(pocket.id, pocket.toMap());
     pockets.add(pocket);
@@ -208,6 +214,13 @@ class FinanceRepository extends GetxService {
     if (index < 0) return;
     final updated = pockets[index].copyWith(target: target);
     await _storage.pocketsBox.put(id, updated.toMap());
+    pockets[index] = updated;
+  }
+
+  Future<void> updatePocket(SavingPocketModel updated) async {
+    final index = pockets.indexWhere((p) => p.id == updated.id);
+    if (index < 0) return;
+    await _storage.pocketsBox.put(updated.id, updated.toMap());
     pockets[index] = updated;
   }
 
@@ -224,6 +237,17 @@ class FinanceRepository extends GetxService {
       await _storage.transactionsBox.deleteAll(related);
       transactions.removeWhere((t) => related.contains(t.id));
     }
+  }
+
+  Future<void> reorderPockets(int oldIndex, int newIndex) async {
+    if (newIndex > oldIndex) newIndex -= 1;
+    final list = pockets.toList();
+    final moved = list.removeAt(oldIndex);
+    list.insert(newIndex, moved);
+    pockets.assignAll(list);
+    await _storage.pocketsBox.putAll(<String, dynamic>{
+      for (final p in list) p.id: p.toMap(),
+    });
   }
 
   // ------------------------------------------------------ transactions

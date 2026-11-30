@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/category_palette.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../data/models/saving_pocket_model.dart';
 
@@ -7,43 +8,59 @@ class SavingPocketCard extends StatelessWidget {
   final SavingPocketModel pocket;
   final VoidCallback onEditTarget;
   final VoidCallback onDelete;
+  final VoidCallback onQuickSave;
 
   const SavingPocketCard({
     Key? key,
     required this.pocket,
     required this.onEditTarget,
     required this.onDelete,
+    required this.onQuickSave,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final ratio = pocket.progress;
+    final target = pocket.target;
+    final balance = pocket.balance;
+    final isComplete = pocket.target > 0 && pocket.balance >= pocket.target;
+    final ratio = pocket.progress.clamp(0.0, 1.0);
     final percent = (ratio * 100).round();
-    final done = pocket.target > 0 && pocket.balance >= pocket.target;
-    final Color accent = done ? Colors.green.shade700 : scheme.primary;
+
+    // Warna kantong sendiri; berubah hijau hanya saat target tercapai.
+    final Color base = Color(pocket.colorValue);
+    final Color accent = isComplete ? Colors.green : base;
+    final Color background = isComplete ? Colors.green.shade50 : base.withOpacity(0.08);
+    final Color borderColor = isComplete ? Colors.green : base.withOpacity(0.35);
 
     return Card(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: scheme.primaryContainer.withOpacity(0.3),
+      color: background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.outline.withOpacity(0.3)),
+        side: BorderSide(color: borderColor, width: isComplete ? 1.5 : 1),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onEditTarget,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 4, 16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(done ? Icons.check_circle : Icons.savings, color: accent),
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: accent.withOpacity(0.15),
+                    child: Icon(
+                      CategoryPalette.iconFor(pocket.iconKey),
+                      color: accent,
+                      size: 20,
+                    ),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -52,64 +69,92 @@ class SavingPocketCard extends StatelessWidget {
                           ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
-                  Text(
-                    '$percent%',
-                    style: TextStyle(
-                        fontWeight: FontWeight.w700, color: accent),
-                  ),
-                  PopupMenuButton<String>(
-                    onSelected: (value) {
-                      if (value == 'edit') onEditTarget();
-                      if (value == 'delete') onDelete();
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem<String>(
-                        value: 'edit',
-                        child: Text('Ubah target'),
-                      ),
-                      PopupMenuItem<String>(
-                        value: 'delete',
-                        child: Text('Hapus kantong'),
-                      ),
-                    ],
+                  const SizedBox(width: 8),
+                  _Badge(
+                    label: isComplete ? 'SELESAI' : '$percent%',
+                    color: accent,
+                    filled: isComplete,
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.only(right: 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 4),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        value: ratio.clamp(0.0, 1.0).toDouble(),
-                        minHeight: 8,
-                        color: accent,
-                        backgroundColor: accent.withOpacity(0.15),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: ratio,
+                  minHeight: 8,
+                  color: accent,
+                  backgroundColor: accent.withOpacity(0.15),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          CurrencyFormatter.format(pocket.balance),
-                          style: textTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                          CurrencyFormatter.format(balance),
+                          style: textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: isComplete ? Colors.green.shade700 : null,
+                          ),
                         ),
                         Text(
-                          'target ${CurrencyFormatter.format(pocket.target)}',
+                          'target ${CurrencyFormatter.format(target)}',
                           style: textTheme.bodySmall,
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  ElevatedButton.icon(
+                    onPressed: onQuickSave,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Tabung'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: accent,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  final String label;
+  final Color color;
+  final bool filled;
+
+  const _Badge({
+    Key? key,
+    required this.label,
+    required this.color,
+    required this.filled,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: filled ? color : color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: filled ? Colors.white : color,
         ),
       ),
     );

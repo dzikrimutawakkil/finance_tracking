@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/utils/currency_formatter.dart';
 import '../../../core/widgets/amount_dialog.dart';
 import '../../../data/models/saving_pocket_model.dart';
 import '../../../data/models/transaction_model.dart';
 import '../../../data/repositories/finance_repository.dart';
 import '../views/widgets/pocket_form_dialog.dart';
+import '../views/widgets/quick_save_dialog.dart';
+import '../views/manage_pockets_view.dart';
 
 class SavingsController extends GetxController {
   final FinanceRepository _repo = Get.find<FinanceRepository>();
@@ -19,25 +22,37 @@ class SavingsController extends GetxController {
   /// Pemasukan - Pengeluaran - Spare Tabungan.
   int get unallocated => totalIncome - totalExpense - totalSaving;
 
+  // ------------------------------------------------------- kelola kantong
+  void openManage() => Get.to<void>(() => const ManagePocketsView());
+
   Future<void> addPocket() async {
     final result = await Get.dialog<PocketFormResult>(
       const PocketFormDialog(title: 'Kantong Tabungan Baru'),
     );
     if (result != null) {
-      await _repo.addPocket(result.name, result.target);
+      await _repo.addPocket(result.name, result.target, result.colorValue, result.iconKey);
     }
   }
 
-  Future<void> editTarget(SavingPocketModel pocket) async {
-    final value = await Get.dialog<int>(
-      AmountDialog(
-        title: 'Ubah target ${pocket.name}',
-        label: 'Target nominal',
-        initialValue: pocket.target,
+  Future<void> editPocket(SavingPocketModel pocket) async {
+    final result = await Get.dialog<PocketFormResult>(
+      PocketFormDialog(
+        title: 'Ubah Kantong',
+        initialName: pocket.name,
+        initialTarget: pocket.target,
+        initialColorValue: pocket.colorValue,
+        initialIconKey: pocket.iconKey,
       ),
     );
-    if (value != null) {
-      await _repo.updatePocketTarget(pocket.id, value);
+    if (result != null) {
+      await _repo.updatePocket(
+        pocket.copyWith(
+          name: result.name,
+          target: result.target,
+          colorValue: result.colorValue,
+          iconKey: result.iconKey,
+        ),
+      );
     }
   }
 
@@ -64,5 +79,55 @@ class SavingsController extends GetxController {
     if (confirmed == true) {
       await _repo.deletePocket(pocket.id);
     }
+  }
+
+  // ------------------------------------------------------- input cepat
+  Future<void> quickSave(SavingPocketModel pocket) async {
+    final result = await Get.dialog<QuickSaveResult>(
+      QuickSaveDialog(
+        pocketName: pocket.name,
+        color: Color(pocket.colorValue),
+        balance: pocket.balance,
+        target: pocket.target,
+        remaining: pocket.target - pocket.balance,
+      ),
+    );
+    if (result == null) return;
+
+    final now = DateTime.now();
+    final tx = TransactionModel(
+      id: now.microsecondsSinceEpoch.toString(),
+      type: TransactionType.saving,
+      amount: result.amount,
+      targetId: pocket.id,
+      note: result.note,
+      date: now,
+    );
+    await _repo.addTransaction(tx);
+
+    var message = '${CurrencyFormatter.format(result.amount)} ditabung ke ${pocket.name}.';
+    final newBalance = pocket.balance + result.amount;
+    if (newBalance >= pocket.target) {
+      message += ' 🎉 Target tercapai!';
+    }
+    Get.snackbar(
+      'Tercatat',
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      margin: const EdgeInsets.all(12),
+      duration: const Duration(seconds: 5),
+      mainButton: TextButton(
+        onPressed: () {
+          _repo.deleteTransaction(tx.id);
+          Get.closeCurrentSnackbar();
+        },
+        child: const Text('Batalkan'),
+      ),
+    );
+  }
+
+  // ----------------------------------------------------------- reorder
+  Future<void> reorderPockets(int oldIndex, int newIndex) async {
+    await _repo.reorderPockets(oldIndex, newIndex);
   }
 }
