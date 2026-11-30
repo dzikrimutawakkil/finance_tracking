@@ -14,8 +14,8 @@ class HomeView extends GetView<HomeController> {
     return Obx(() {
       final index = controller.currentIndex.value;
       return Scaffold(
-        body: IndexedStack(
-          index: index,
+        body: _AnimatedTabSwitcher(
+          currentIndex: index,
           children: const [
             ExpenseView(),
             SavingsView(),
@@ -45,5 +45,53 @@ class HomeView extends GetView<HomeController> {
         ),
       );
     });
+  }
+}
+
+class _AnimatedTabSwitcher extends StatelessWidget {
+  final int currentIndex;
+  final List<Widget> children;
+
+  const _AnimatedTabSwitcher({
+    Key? key,
+    required this.currentIndex,
+    required this.children,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 500),
+      switchInCurve: Curves.easeOutQuart,
+      switchOutCurve: Curves.easeInQuart,
+      transitionBuilder: (Widget child, Animation<double> animation) {
+        final slideAnimation = Tween<Offset>(
+          begin: const Offset(0.25, 0),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutQuart,
+        ));
+        final fadeAnimation = Tween<double>(
+          begin: 0.0,
+          end: 1.0,
+        ).animate(CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutQuart,
+        ));
+
+        return SlideTransition(
+          position: slideAnimation,
+          child: FadeTransition(
+            opacity: fadeAnimation,
+            child: child,
+          ),
+        );
+      },
+      child: KeyedSubtree(
+        key: ValueKey<int>(currentIndex),
+        child: children[currentIndex],
+      ),
+    );
   }
 }

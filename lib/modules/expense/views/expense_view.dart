@@ -26,6 +26,7 @@ class ExpenseView extends GetView<ExpenseController> {
         final monthLabel = controller.monthLabel;
         final totalSpent = controller.totalSpent;
         final totalLimit = controller.totalLimit;
+        final monthKey = controller.monthKey;
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -36,7 +37,11 @@ class ExpenseView extends GetView<ExpenseController> {
               onNext: controller.nextMonth,
             ),
             const SizedBox(height: 8),
-            _TotalSummaryCard(spent: totalSpent, limit: totalLimit),
+            _AnimatedTotalSummaryCard(
+              monthKey: monthKey,
+              spent: totalSpent,
+              limit: totalLimit,
+            ),
             const SizedBox(height: 20),
             Text(
               'Pos Pengeluaran',
@@ -51,16 +56,12 @@ class ExpenseView extends GetView<ExpenseController> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
-            for (final c in categories)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: BudgetCategoryCard(
-                  category: c,
-                  spent: controller.spentFor(c.id),
-                  onTap: () => controller.editLimit(c),
-                  onQuickAdd: () => controller.quickAdd(c),
-                ),
-              ),
+            // Sequential animation: old fades out completely, then new fades in
+            _AnimatedCategoryList(
+              monthKey: monthKey,
+              categories: categories,
+              controller: controller,
+            ),
           ],
         );
       }),
@@ -103,6 +104,95 @@ class _MonthSelector extends StatelessWidget {
           tooltip: 'Bulan berikutnya',
         ),
       ],
+    );
+  }
+}
+
+// ============================================================
+// Animated Total Summary Card - Sequential fade like category list
+// ============================================================
+class _AnimatedTotalSummaryCard extends StatefulWidget {
+  final String monthKey;
+  final int spent;
+  final int limit;
+
+  const _AnimatedTotalSummaryCard({
+    Key? key,
+    required this.monthKey,
+    required this.spent,
+    required this.limit,
+  }) : super(key: key);
+
+  @override
+  State<_AnimatedTotalSummaryCard> createState() => _AnimatedTotalSummaryCardState();
+}
+
+class _AnimatedTotalSummaryCardState extends State<_AnimatedTotalSummaryCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _fadeAnimation;
+  int _currentSpent = 0;
+  int _currentLimit = 0;
+  bool _isAnimatingOut = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentSpent = widget.spent;
+    _currentLimit = widget.limit;
+
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 500), // Half for out, half for in
+      vsync: this,
+    );
+
+    _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInQuart),
+    );
+  }
+
+  @override
+  void didUpdateWidget(_AnimatedTotalSummaryCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.monthKey != widget.monthKey && !_isAnimatingOut) {
+      _onMonthChanged();
+    }
+  }
+
+  Future<void> _onMonthChanged() async {
+    _isAnimatingOut = true;
+
+    // Phase 1: Fade OUT old content
+    await _controller.forward();
+
+    // Phase 2: Swap data
+    setState(() {
+      _currentSpent = widget.spent;
+      _currentLimit = widget.limit;
+    });
+
+    // Phase 3: Fade IN new content
+    _controller.reverse().then((_) {
+      _isAnimatingOut = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Opacity(
+          opacity: _fadeAnimation.value,
+          child: _TotalSummaryCard(spent: _currentSpent, limit: _currentLimit),
+        );
+      },
     );
   }
 }
@@ -201,6 +291,105 @@ class _TotalSummaryCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ============================================================
+// Sequential Animation Widget: Old fades out completely, then new fades in
+// ============================================================
+class _AnimatedCategoryList extends StatefulWidget {
+  final String monthKey;
+  final List categories;
+  final ExpenseController controller;
+
+  const _AnimatedCategoryList({
+    Key? key,
+    required this.monthKey,
+    required this.categories,
+    required this.controller,
+  }) : super(key: key);
+
+  @override
+  State<_AnimatedCategoryList> createState() => _AnimatedCategoryListState();
+}
+
+class _AnimatedCategoryListState extends State<_AnimatedCategoryList>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _fadeAnimation;
+  List _currentCategories = [];
+  bool _isAnimatingOut = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentCategories = widget.categories;
+
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 500), // Half for out, half for in
+      vsync: this,
+    );
+
+    _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInQuart),
+    );
+  }
+
+  @override
+  void didUpdateWidget(_AnimatedCategoryList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.monthKey != widget.monthKey && !_isAnimatingOut) {
+      _onMonthChanged();
+    }
+  }
+
+  Future<void> _onMonthChanged() async {
+    _isAnimatingOut = true;
+
+    // Phase 1: Fade OUT old content (from center, stay in center)
+    await _controller.forward();
+
+    // Phase 2: Swap data (this triggers rebuild with new data)
+    setState(() {
+      _currentCategories = widget.categories;
+    });
+
+    // Phase 3: Fade IN new content (from center, stay in center)
+    _controller.reverse().then((_) {
+      _isAnimatingOut = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Opacity(
+          opacity: _fadeAnimation.value,
+          child: Column(
+            children: [
+              for (final c in _currentCategories)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: BudgetCategoryCard(
+                    category: c,
+                    spent: widget.controller.spentFor(c.id),
+                    onTap: () => widget.controller.editLimit(c),
+                    onQuickAdd: () => widget.controller.quickAdd(c),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
