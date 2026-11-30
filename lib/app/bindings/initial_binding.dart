@@ -1,0 +1,18 @@
+import 'package:get/get.dart';
+
+import '../../core/services/storage_service.dart';
+import '../../data/repositories/finance_repository.dart';
+
+/// Dependency injection untuk service & repository global.
+class InitialBinding extends Bindings {
+  final StorageService storage;
+  final FinanceRepository repository;
+
+  InitialBinding(this.storage, this.repository);
+
+  @override
+  void dependencies() {
+    Get.put<StorageService>(storage, permanent: true);
+    Get.put<FinanceRepository>(repository, permanent: true);
+  }
+}
