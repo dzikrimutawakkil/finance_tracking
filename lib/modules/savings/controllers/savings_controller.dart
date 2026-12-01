@@ -112,7 +112,7 @@ class SavingsController extends GetxController {
     Get.snackbar(
       'Tercatat',
       message,
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       margin: const EdgeInsets.all(12),
       duration: const Duration(seconds: 5),
       mainButton: TextButton(

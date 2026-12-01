@@ -243,7 +243,7 @@ class SettingsView extends GetView<SettingsController> {
         'Semua data telah direset ke default',
         backgroundColor: Colors.green,
         colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
       );
     } catch (e) {
       Get.snackbar(
@@ -251,7 +251,7 @@ class SettingsView extends GetView<SettingsController> {
         'Gagal reset data: $e',
         backgroundColor: Colors.red,
         colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
       );
     }
   }
@@ -263,7 +263,7 @@ class SettingsView extends GetView<SettingsController> {
         controller.statusMessage.value,
         backgroundColor: controller.isSuccess.value ? Colors.green : Colors.red,
         colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         duration: const Duration(seconds: 3),
       );
       controller.clearStatus();

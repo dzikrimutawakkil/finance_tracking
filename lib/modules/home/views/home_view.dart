@@ -21,8 +21,8 @@ class HomeView extends GetView<HomeController> {
           children: const [
             ExpenseView(),
             SavingsView(),
-            TransactionHistoryView(),
             TransactionInputView(),
+            TransactionHistoryView(),
             SettingsView(),
           ],
         ),
@@ -41,14 +41,14 @@ class HomeView extends GetView<HomeController> {
               label: 'Tabungan',
             ),
             NavigationDestination(
-              icon: Icon(Icons.history_outlined),
-              selectedIcon: Icon(Icons.history),
-              label: 'Riwayat',
-            ),
-            NavigationDestination(
               icon: Icon(Icons.add_circle_outline),
               selectedIcon: Icon(Icons.add_circle),
               label: 'Input',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history),
+              label: 'Riwayat',
             ),
             NavigationDestination(
               icon: Icon(Icons.settings_outlined),

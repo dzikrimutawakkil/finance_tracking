@@ -100,7 +100,7 @@ class TransactionHistoryController extends GetxController {
       Get.snackbar(
         'Berhasil',
         'Transaksi diperbarui',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         margin: const EdgeInsets.all(12),
       );
     }
@@ -126,7 +126,7 @@ class TransactionHistoryController extends GetxController {
       Get.snackbar(
         'Berhasil',
         'Transaksi dihapus',
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         margin: const EdgeInsets.all(12),
       );
     }

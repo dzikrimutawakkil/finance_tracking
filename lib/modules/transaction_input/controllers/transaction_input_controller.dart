@@ -103,7 +103,7 @@ class TransactionInputController extends GetxController {
     Get.snackbar(
       'Berhasil',
       message,
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       margin: const EdgeInsets.all(12),
     );
   }
@@ -112,7 +112,7 @@ class TransactionInputController extends GetxController {
     Get.snackbar(
       title,
       message,
-      snackPosition: SnackPosition.BOTTOM,
+      snackPosition: SnackPosition.TOP,
       margin: const EdgeInsets.all(12),
       backgroundColor: Colors.red.shade100,
     );
