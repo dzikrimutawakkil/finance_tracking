@@ -16,6 +16,7 @@ class HomeView extends GetView<HomeController> {
     return Obx(() {
       final index = controller.currentIndex.value;
       return Scaffold(
+        appBar: null,
         body: _AnimatedTabSwitcher(
           currentIndex: index,
           children: const [

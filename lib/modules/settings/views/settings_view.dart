@@ -4,12 +4,15 @@ import 'package:get/get.dart';
 import '../controllers/settings_controller.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../data/repositories/finance_repository.dart';
+import '../../home/controllers/home_controller.dart';
 
 class SettingsView extends GetView<SettingsController> {
   const SettingsView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final homeController = Get.find<HomeController>();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Pengaturan'),
@@ -18,6 +21,23 @@ class SettingsView extends GetView<SettingsController> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          // Privacy & Security Section
+          _buildSectionHeader('Privasi & Keamanan'),
+          const SizedBox(height: 12),
+
+          Obx(() => _buildSettingsCard(
+            icon: homeController.hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            title: homeController.hideAmounts ? 'Tampilkan Nominal' : 'Sembunyikan Nominal',
+            subtitle: homeController.hideAmounts
+                ? 'Nominal tersembunyi (mode bank). Ketuk untuk menampilkan.'
+                : 'Nominal terlihat. Ketuk untuk menyembunyikan seperti aplikasi bank.',
+            onTap: homeController.toggleHideAmounts,
+            isLoading: false,
+            isDestructive: false,
+          )),
+
+          const SizedBox(height: 24),
+
           // Backup & Restore Section
           _buildSectionHeader('Backup & Restore Data'),
           const SizedBox(height: 12),

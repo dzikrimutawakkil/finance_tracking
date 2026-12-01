@@ -21,6 +21,10 @@ class SavingsController extends GetxController {
   /// Pemasukan - Pengeluaran - Spare Tabungan.
   int get unallocated => totalIncome - totalExpense - totalSaving;
 
+  // Settings
+  bool get hideAmounts => _repo.hideAmounts.value;
+  void toggleHideAmounts() => _repo.setHideAmounts(!_repo.hideAmounts.value);
+
   // ------------------------------------------------------- kelola kantong
   void openManage() => Get.to<void>(() => const ManagePocketsView());
 

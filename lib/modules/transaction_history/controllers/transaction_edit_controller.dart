@@ -24,6 +24,9 @@ class TransactionEditController extends GetxController {
   List<BudgetCategoryModel> get categories => _repo.categories.toList();
   List<SavingPocketModel> get pockets => _repo.pockets.toList();
 
+  // Settings
+  bool get hideAmounts => _repo.hideAmounts.value;
+
   String? get currentCategoryId {
     final list = categories;
     final id = selectedCategoryId.value;

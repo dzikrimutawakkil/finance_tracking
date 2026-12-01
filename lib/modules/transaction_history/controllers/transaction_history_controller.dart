@@ -18,6 +18,10 @@ class TransactionHistoryController extends GetxController {
   List<BudgetCategoryModel> get categories => _repo.categories.toList();
   List<SavingPocketModel> get pockets => _repo.pockets.toList();
 
+  // Settings
+  bool get hideAmounts => _repo.hideAmounts.value;
+  void toggleHideAmounts() => _repo.setHideAmounts(!_repo.hideAmounts.value);
+
   @override
   void onInit() {
     super.onInit();

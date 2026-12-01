@@ -5,6 +5,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../data/models/transaction_model.dart';
 import '../controllers/transaction_edit_controller.dart';
+import '../controllers/transaction_history_controller.dart';
 
 class TransactionEditView extends GetView<TransactionEditController> {
   const TransactionEditView({Key? key}) : super(key: key);
@@ -13,7 +14,16 @@ class TransactionEditView extends GetView<TransactionEditController> {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Ubah Transaksi')),
+      appBar: AppBar(
+        title: const Text('Ubah Transaksi'),
+        actions: [
+          Obx(() => IconButton(
+            tooltip: controller.hideAmounts ? 'Tampilkan nominal' : 'Sembunyikan nominal',
+            icon: Icon(controller.hideAmounts ? Icons.visibility_off : Icons.visibility),
+            onPressed: () => Get.find<TransactionHistoryController>().toggleHideAmounts(),
+          )),
+        ],
+      ),
       body: Obx(() {
         final type = controller.selectedType.value;
         final date = controller.selectedDate.value;
@@ -30,10 +40,10 @@ class TransactionEditView extends GetView<TransactionEditController> {
               controller: controller.amountController,
               keyboardType: TextInputType.number,
               inputFormatters: rupiahInputFormatters(),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Nominal',
                 prefixText: 'Rp ',
-                hintText: 'Masukkan nominal',
+                hintText: controller.hideAmounts ? '••••••' : 'Masukkan nominal',
               ),
               autofocus: true,
             ),

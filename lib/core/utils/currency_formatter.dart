@@ -13,10 +13,21 @@ class CurrencyFormatter {
   static final NumberFormat _plain = NumberFormat.decimalPattern('id_ID');
 
   /// 2000000 -> "Rp 2.000.000"
-  static String format(int value) => _rupiah.format(value);
+  static String format(int value, {bool hide = false}) {
+    if (hide) return _hideAmount(value);
+    return _rupiah.format(value);
+  }
 
   /// 2000000 -> "2.000.000"
-  static String plain(int value) => _plain.format(value);
+  static String plain(int value, {bool hide = false}) {
+    if (hide) return _hideAmount(value);
+    return _plain.format(value);
+  }
+
+  static String _hideAmount(int value) {
+    // Fixed 7 dots, no separator - doesn't reveal amount length
+    return '•••••••';
+  }
 
   /// Key bulan: "2027-03"
   static String monthKey(DateTime date) =>

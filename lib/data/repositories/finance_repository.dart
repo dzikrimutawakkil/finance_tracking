@@ -18,10 +18,14 @@ class FinanceRepository extends GetxService {
   final RxList<SavingPocketModel> pockets = <SavingPocketModel>[].obs;
   final RxList<TransactionModel> transactions = <TransactionModel>[].obs;
 
+  // Settings
+  final RxBool hideAmounts = false.obs;
+
   // ---------------------------------------------------------------- init
   Future<FinanceRepository> init() async {
     await _seedIfNeeded();
     _loadAll();
+    loadSettings();
     return this;
   }
 
@@ -33,6 +37,16 @@ class FinanceRepository extends GetxService {
   /// Public method to re-seed default data if needed (used after reset)
   Future<void> reseedIfNeeded() async {
     await _seedIfNeeded();
+  }
+
+  // Settings methods
+  void loadSettings() {
+    hideAmounts.value = _storage.settingsBox.get(StorageKeys.hideAmountsKey, defaultValue: false) as bool;
+  }
+
+  Future<void> setHideAmounts(bool value) async {
+    hideAmounts.value = value;
+    await _storage.settingsBox.put(StorageKeys.hideAmountsKey, value);
   }
 
   static BudgetCategoryModel _seed(int order, String id, String name,

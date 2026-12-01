@@ -33,6 +33,10 @@ class ExpenseController extends GetxController {
   int get totalSpent =>
       _repo.categories.fold<int>(0, (sum, c) => sum + spentFor(c.id));
 
+  // Settings
+  bool get hideAmounts => _repo.hideAmounts.value;
+  void toggleHideAmounts() => _repo.setHideAmounts(!_repo.hideAmounts.value);
+
   void previousMonth() {
     final m = selectedMonth.value;
     selectedMonth.value = DateTime(m.year, m.month - 1);

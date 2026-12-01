@@ -17,6 +17,11 @@ class SavingsView extends GetView<SavingsController> {
       appBar: AppBar(
         title: const Text('Tabungan / Spare'),
         actions: [
+          Obx(() => IconButton(
+            tooltip: controller.hideAmounts ? 'Tampilkan nominal' : 'Sembunyikan nominal',
+            icon: Icon(controller.hideAmounts ? Icons.visibility_off : Icons.visibility),
+            onPressed: controller.toggleHideAmounts,
+          )),
           IconButton(
             tooltip: 'Kelola kantong',
             icon: const Icon(Icons.tune),
@@ -39,12 +44,13 @@ class SavingsView extends GetView<SavingsController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _UnallocatedCard(
+                    Obx(() => _UnallocatedCard(
                       unallocated: unallocated,
                       income: income,
                       expense: expense,
                       saving: saving,
-                    ),
+                      hideAmounts: controller.hideAmounts,
+                    )),
                     const SizedBox(height: 24),
                     Row(
                       children: [
@@ -131,6 +137,7 @@ class _UnallocatedCard extends StatefulWidget {
   final int income;
   final int expense;
   final int saving;
+  final bool hideAmounts;
 
   const _UnallocatedCard({
     Key? key,
@@ -138,6 +145,7 @@ class _UnallocatedCard extends StatefulWidget {
     required this.income,
     required this.expense,
     required this.saving,
+    required this.hideAmounts,
   }) : super(key: key);
 
   @override
@@ -187,6 +195,7 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
     final cardColor = negative ? context.expenseContainer : context.savingContainer;
     final borderColor = negative ? context.expenseColor : context.savingColor;
     final accentColor = negative ? context.expenseColor : context.savingColor;
+    final hide = widget.hideAmounts;
 
     return Card(
       elevation: 0,
@@ -232,7 +241,7 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    CurrencyFormatter.format(widget.unallocated),
+                    CurrencyFormatter.format(widget.unallocated, hide: hide),
                     style: textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: negative ? context.expenseColor : accentColor,
@@ -257,6 +266,7 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
                     value: widget.income,
                     color: context.incomeColor,
                     isPositive: true,
+                    hide: hide,
                   ),
                   const SizedBox(height: 8),
                   _DetailRow(
@@ -264,6 +274,7 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
                     value: widget.expense,
                     color: context.expenseColor,
                     isPositive: false,
+                    hide: hide,
                   ),
                   const SizedBox(height: 8),
                   _DetailRow(
@@ -271,6 +282,7 @@ class _UnallocatedCardState extends State<_UnallocatedCard>
                     value: widget.saving,
                     color: context.savingColor,
                     isPositive: false,
+                    hide: hide,
                   ),
                 ],
               ),
@@ -287,6 +299,7 @@ class _DetailRow extends StatelessWidget {
   final int value;
   final Color color;
   final bool isPositive;
+  final bool hide;
 
   const _DetailRow({
     Key? key,
@@ -294,6 +307,7 @@ class _DetailRow extends StatelessWidget {
     required this.value,
     required this.color,
     required this.isPositive,
+    this.hide = false,
   }) : super(key: key);
 
   @override
@@ -312,7 +326,7 @@ class _DetailRow extends StatelessWidget {
         Text(label, style: textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
         const Spacer(),
         Text(
-          '$sign${CurrencyFormatter.format(value)}',
+          '$sign${CurrencyFormatter.format(value, hide: hide)}',
           style: textTheme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w600,
             color: color,

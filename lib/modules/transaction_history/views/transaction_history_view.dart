@@ -19,6 +19,11 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
       appBar: AppBar(
         title: const Text('Riwayat Transaksi'),
         actions: [
+          Obx(() => IconButton(
+            tooltip: controller.hideAmounts ? 'Tampilkan nominal' : 'Sembunyikan nominal',
+            icon: Icon(controller.hideAmounts ? Icons.visibility_off : Icons.visibility),
+            onPressed: controller.toggleHideAmounts,
+          )),
           IconButton(
             tooltip: 'Filter',
             icon: const Icon(Icons.filter_list),

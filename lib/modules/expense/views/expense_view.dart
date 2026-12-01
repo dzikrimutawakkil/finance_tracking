@@ -17,6 +17,11 @@ class ExpenseView extends GetView<ExpenseController> {
       appBar: AppBar(
         title: const Text('Pengeluaran Bulanan'),
         actions: [
+          Obx(() => IconButton(
+            tooltip: controller.hideAmounts ? 'Tampilkan nominal' : 'Sembunyikan nominal',
+            icon: Icon(controller.hideAmounts ? Icons.visibility_off : Icons.visibility),
+            onPressed: controller.toggleHideAmounts,
+          )),
           IconButton(
             tooltip: 'Kelola pos',
             icon: const Icon(Icons.tune),
@@ -45,11 +50,12 @@ class ExpenseView extends GetView<ExpenseController> {
                       onNext: controller.nextMonth,
                     ),
                     const SizedBox(height: 16),
-                    _AnimatedTotalSummaryCard(
+                    Obx(() => _AnimatedTotalSummaryCard(
                       monthKey: monthKey,
                       spent: totalSpent,
                       limit: totalLimit,
-                    ),
+                      hide: controller.hideAmounts,
+                    )),
                     const SizedBox(height: 24),
                     Row(
                       children: [
@@ -144,12 +150,14 @@ class _AnimatedTotalSummaryCard extends StatefulWidget {
   final String monthKey;
   final int spent;
   final int limit;
+  final bool hide;
 
   const _AnimatedTotalSummaryCard({
     Key? key,
     required this.monthKey,
     required this.spent,
     required this.limit,
+    this.hide = false,
   }) : super(key: key);
 
   @override
@@ -219,7 +227,7 @@ class _AnimatedTotalSummaryCardState extends State<_AnimatedTotalSummaryCard>
       builder: (context, child) {
         return Opacity(
           opacity: _fadeAnimation.value,
-          child: _TotalSummaryCard(spent: _currentSpent, limit: _currentLimit),
+          child: _TotalSummaryCard(spent: _currentSpent, limit: _currentLimit, hide: widget.hide),
         );
       },
     );
@@ -229,8 +237,9 @@ class _AnimatedTotalSummaryCardState extends State<_AnimatedTotalSummaryCard>
 class _TotalSummaryCard extends StatelessWidget {
   final int spent;
   final int limit;
+  final bool hide;
 
-  const _TotalSummaryCard({Key? key, required this.spent, required this.limit})
+  const _TotalSummaryCard({Key? key, required this.spent, required this.limit, this.hide = false})
       : super(key: key);
 
   @override
@@ -288,14 +297,14 @@ class _TotalSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              CurrencyFormatter.format(spent),
+              CurrencyFormatter.format(spent, hide: hide),
               style: textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
                 color: isOver ? context.expenseColor : null,
               ),
             ),
             Text(
-              'dari pagu ${CurrencyFormatter.format(limit)}',
+              'dari pagu ${CurrencyFormatter.format(limit, hide: hide)}',
               style: textTheme.bodyMedium?.copyWith(color: context.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
@@ -319,8 +328,8 @@ class _TotalSummaryCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   isOver
-                      ? 'Melebihi pagu ${CurrencyFormatter.format(-remaining)}'
-                      : 'Sisa pagu ${CurrencyFormatter.format(remaining)}',
+                      ? 'Melebihi pagu ${CurrencyFormatter.format(-remaining, hide: hide)}'
+                      : 'Sisa pagu ${CurrencyFormatter.format(remaining, hide: hide)}',
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: textColor,

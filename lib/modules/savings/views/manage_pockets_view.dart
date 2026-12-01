@@ -100,6 +100,7 @@ class _PocketManageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final controller = Get.find<SavingsController>();
     final color = Color(pocket.colorValue);
     final icon = CategoryPalette.iconFor(pocket.iconKey);
     final ratio = pocket.progress.clamp(0.0, 1.0);
@@ -107,106 +108,110 @@ class _PocketManageTile extends StatelessWidget {
     final done = pocket.target > 0 && pocket.balance >= pocket.target;
     final remaining = pocket.target - pocket.balance;
 
-    return Card(
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: color.withOpacity(0.3)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: color,
-                child: Icon(icon, color: Colors.white, size: 22),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      pocket.name,
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(3),
-                            child: LinearProgressIndicator(
-                              value: ratio,
-                              minHeight: 6,
-                              color: done ? context.incomeColor : color,
-                              backgroundColor: color.withOpacity(0.15),
+    return Obx(() {
+      final hide = controller.hideAmounts;
+
+      return Card(
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: color.withOpacity(0.3)),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: color,
+                  child: Icon(icon, color: Colors.white, size: 22),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        pocket.name,
+                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(3),
+                              child: LinearProgressIndicator(
+                                value: ratio,
+                                minHeight: 6,
+                                color: done ? context.incomeColor : color,
+                                backgroundColor: color.withOpacity(0.15),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          '$percent%',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            color: done ? context.incomeColor : color,
+                          const SizedBox(width: 10),
+                          Text(
+                            '$percent%',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: done ? context.incomeColor : color,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${CurrencyFormatter.format(pocket.balance, hide: hide)} / ${CurrencyFormatter.format(pocket.target, hide: hide)}'
+                        '${done ? ' ✓' : '  •  Sisa ${CurrencyFormatter.format(remaining, hide: hide)}'}',
+                        style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Tabung cepat',
+                      icon: Icon(Icons.add_circle, color: color, size: 28),
+                      onPressed: onQuickSave,
+                      style: IconButton.styleFrom(
+                        backgroundColor: color.withOpacity(0.1),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${CurrencyFormatter.format(pocket.balance)} / ${CurrencyFormatter.format(pocket.target)}'
-                      '${done ? ' ✓' : '  •  Sisa ${CurrencyFormatter.format(remaining)}'}',
-                      style: textTheme.bodySmall?.copyWith(color: context.onSurfaceVariant),
+                    const SizedBox(height: 8),
+                    IconButton(
+                      tooltip: 'Hapus kantong',
+                      icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error, size: 22),
+                      onPressed: onDelete,
+                      style: IconButton.styleFrom(
+                        backgroundColor: Theme.of(context).colorScheme.errorContainer,
+                        foregroundColor: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ReorderableDragStartListener(
+                      index: index,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: context.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(Icons.drag_handle, color: context.onSurfaceVariant, size: 20),
+                      ),
                     ),
                   ],
                 ),
-              ),
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'Tabung cepat',
-                    icon: Icon(Icons.add_circle, color: color, size: 28),
-                    onPressed: onQuickSave,
-                    style: IconButton.styleFrom(
-                      backgroundColor: color.withOpacity(0.1),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  IconButton(
-                    tooltip: 'Hapus kantong',
-                    icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error, size: 22),
-                    onPressed: onDelete,
-                    style: IconButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.errorContainer,
-                      foregroundColor: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ReorderableDragStartListener(
-                    index: index,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: context.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(Icons.drag_handle, color: context.onSurfaceVariant, size: 20),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 }

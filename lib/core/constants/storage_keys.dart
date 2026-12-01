@@ -7,4 +7,5 @@ class StorageKeys {
   static const String settingsBox = 'settings';
 
   static const String seededKey = 'is_seeded_v1';
+  static const String hideAmountsKey = 'hide_amounts';
 }
