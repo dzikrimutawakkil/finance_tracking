@@ -25,6 +25,16 @@ class FinanceRepository extends GetxService {
     return this;
   }
 
+  /// Public method to reload all data from storage (used after restore)
+  Future<void> reloadAll() async {
+    _loadAll();
+  }
+
+  /// Public method to re-seed default data if needed (used after reset)
+  Future<void> reseedIfNeeded() async {
+    await _seedIfNeeded();
+  }
+
   static BudgetCategoryModel _seed(int order, String id, String name,
           String subtitle, String iconKey, int limit) =>
       BudgetCategoryModel(

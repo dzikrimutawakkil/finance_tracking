@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../expense/views/expense_view.dart';
 import '../../savings/views/savings_view.dart';
+import '../../settings/views/settings_view.dart';
 import '../../transaction_history/views/transaction_history_view.dart';
 import '../../transaction_input/views/transaction_input_view.dart';
 import '../controllers/home_controller.dart';
@@ -22,6 +23,7 @@ class HomeView extends GetView<HomeController> {
             SavingsView(),
             TransactionHistoryView(),
             TransactionInputView(),
+            SettingsView(),
           ],
         ),
         bottomNavigationBar: NavigationBar(
@@ -47,6 +49,11 @@ class HomeView extends GetView<HomeController> {
               icon: Icon(Icons.add_circle_outline),
               selectedIcon: Icon(Icons.add_circle),
               label: 'Input',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: 'Pengaturan',
             ),
           ],
         ),
