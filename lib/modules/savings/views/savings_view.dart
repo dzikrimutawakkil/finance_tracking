@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/utils/currency_formatter.dart';
+import '../../../../core/widgets/page_header.dart';
+import '../../../../app/theme/app_theme.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../controllers/savings_controller.dart';
 import 'widgets/saving_pocket_card.dart';
 
@@ -14,21 +15,6 @@ class SavingsView extends GetView<SavingsController> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tabungan / Spare'),
-        actions: [
-          Obx(() => IconButton(
-            tooltip: controller.hideAmounts ? 'Tampilkan nominal' : 'Sembunyikan nominal',
-            icon: Icon(controller.hideAmounts ? Icons.visibility_off : Icons.visibility),
-            onPressed: controller.toggleHideAmounts,
-          )),
-          IconButton(
-            tooltip: 'Kelola kantong',
-            icon: const Icon(Icons.tune),
-            onPressed: controller.openManage,
-          ),
-        ],
-      ),
       body: Obx(() {
         final pockets = controller.pockets;
         final income = controller.totalIncome;
@@ -38,6 +24,7 @@ class SavingsView extends GetView<SavingsController> {
 
         return CustomScrollView(
           slivers: [
+            const SliverPageHeader(currentTab: 1),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -45,12 +32,12 @@ class SavingsView extends GetView<SavingsController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Obx(() => _UnallocatedCard(
-                      unallocated: unallocated,
-                      income: income,
-                      expense: expense,
-                      saving: saving,
-                      hideAmounts: controller.hideAmounts,
-                    )),
+                          unallocated: unallocated,
+                          income: income,
+                          expense: expense,
+                          saving: saving,
+                          hideAmounts: controller.hideAmounts,
+                        )),
                     const SizedBox(height: 24),
                     Row(
                       children: [

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../app/theme/app_theme.dart';
-import '../../../core/utils/currency_formatter.dart';
-import '../../../data/models/transaction_model.dart';
+import '../../../../core/widgets/page_header.dart';
+import '../../../../app/theme/app_theme.dart';
+import '../../../../core/utils/currency_formatter.dart';
+import '../../../../data/models/transaction_model.dart';
 import '../controllers/transaction_input_controller.dart';
 
 class TransactionInputView extends GetView<TransactionInputController> {
@@ -11,58 +12,65 @@ class TransactionInputView extends GetView<TransactionInputController> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Input Transaksi')),
-      body: Obx(() {
-        final type = controller.selectedType.value;
-        final date = controller.selectedDate.value;
+      body: CustomScrollView(
+        slivers: [
+          const SliverPageHeader(currentTab: 2, showBackButton: false),
+          SliverToBoxAdapter(
+            child: Obx(() {
+              final type = controller.selectedType.value;
+              final date = controller.selectedDate.value;
 
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // Type selector with better visual design
-            _TypeSelector(currentType: type, onChanged: controller.setType),
-            const SizedBox(height: 24),
-            _buildTargetField(type),
-            const SizedBox(height: 16),
-            TextField(
-              controller: controller.amountController,
-              keyboardType: TextInputType.number,
-              inputFormatters: rupiahInputFormatters(),
-              decoration: const InputDecoration(
-                labelText: 'Nominal',
-                prefixText: 'Rp ',
-                hintText: 'Masukkan nominal',
-              ),
-              autofocus: true,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: controller.noteController,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Catatan (opsional)',
-                hintText: 'Tambahkan catatan...',
-              ),
-            ),
-            const SizedBox(height: 16),
-            _DatePickerTile(
-              date: date,
-              onTap: () => controller.pickDate(context),
-            ),
-            const SizedBox(height: 32),
-            SizedBox(
-              height: 56,
-              child: ElevatedButton.icon(
-                onPressed: controller.submit,
-                icon: const Icon(Icons.check, size: 20),
-                label: const Text('Simpan Transaksi', style: TextStyle(fontSize: 16)),
-              ),
-            ),
-          ],
-        );
-      }),
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  // Type selector with better visual design
+                  _TypeSelector(currentType: type, onChanged: controller.setType),
+                  const SizedBox(height: 24),
+                  _buildTargetField(type),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: controller.amountController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: rupiahInputFormatters(),
+                    decoration: const InputDecoration(
+                      labelText: 'Nominal',
+                      prefixText: 'Rp ',
+                      hintText: 'Masukkan nominal',
+                    ),
+                    autofocus: true,
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: controller.noteController,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: const InputDecoration(
+                      labelText: 'Catatan (opsional)',
+                      hintText: 'Tambahkan catatan...',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _DatePickerTile(
+                    date: date,
+                    onTap: () => controller.pickDate(context),
+                  ),
+                  const SizedBox(height: 32),
+                  SizedBox(
+                    height: 56,
+                    child: ElevatedButton.icon(
+                      onPressed: controller.submit,
+                      icon: const Icon(Icons.check, size: 20),
+                      label: const Text('Simpan Transaksi', style: TextStyle(fontSize: 16)),
+                    ),
+                  ),
+                ],
+              );
+            }),
+          ),
+        ],
+      ),
     );
   }
 

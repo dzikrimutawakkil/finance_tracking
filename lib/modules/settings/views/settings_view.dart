@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../core/widgets/page_header.dart';
 import '../controllers/settings_controller.dart';
-import '../../../core/services/storage_service.dart';
-import '../../../data/repositories/finance_repository.dart';
+import '../../../../core/services/storage_service.dart';
+import '../../../../data/repositories/finance_repository.dart';
 import '../../home/controllers/home_controller.dart';
 
 class SettingsView extends GetView<SettingsController> {
@@ -14,76 +15,81 @@ class SettingsView extends GetView<SettingsController> {
     final homeController = Get.find<HomeController>();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pengaturan'),
-        centerTitle: true,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Privacy & Security Section
-          _buildSectionHeader('Privasi & Keamanan'),
-          const SizedBox(height: 12),
+      body: CustomScrollView(
+        slivers: [
+          const SliverPageHeader(currentTab: 4),
+          SliverToBoxAdapter(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              children: [
+                // Privacy & Security Section
+                _buildSectionHeader('Privasi & Keamanan'),
+                const SizedBox(height: 12),
 
-          Obx(() => _buildSettingsCard(
-            icon: homeController.hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-            title: homeController.hideAmounts ? 'Tampilkan Nominal' : 'Sembunyikan Nominal',
-            subtitle: homeController.hideAmounts
-                ? 'Nominal tersembunyi (mode bank). Ketuk untuk menampilkan.'
-                : 'Nominal terlihat. Ketuk untuk menyembunyikan seperti aplikasi bank.',
-            onTap: homeController.toggleHideAmounts,
-            isLoading: false,
-            isDestructive: false,
-          )),
+                Obx(() => _buildSettingsCard(
+                      icon: homeController.hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                      title: homeController.hideAmounts ? 'Tampilkan Nominal' : 'Sembunyikan Nominal',
+                      subtitle: homeController.hideAmounts
+                          ? 'Nominal tersembunyi (mode bank). Ketuk untuk menampilkan.'
+                          : 'Nominal terlihat. Ketuk untuk menyembunyikan seperti aplikasi bank.',
+                      onTap: homeController.toggleHideAmounts,
+                      isLoading: false,
+                      isDestructive: false,
+                    )),
 
-          const SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-          // Backup & Restore Section
-          _buildSectionHeader('Backup & Restore Data'),
-          const SizedBox(height: 12),
+                // Backup & Restore Section
+                _buildSectionHeader('Backup & Restore Data'),
+                const SizedBox(height: 12),
 
-          _buildSettingsCard(
-            icon: Icons.backup_outlined,
-            title: 'Backup Data',
-            subtitle: 'Simpan salinan semua data ke file JSON',
-            onTap: _handleBackup,
-            isLoading: controller.isLoading.value,
-            loadingText: 'Membuat backup...',
-          ),
+                _buildSettingsCard(
+                  icon: Icons.backup_outlined,
+                  title: 'Backup Data',
+                  subtitle: 'Simpan salinan semua data ke file JSON',
+                  onTap: _handleBackup,
+                  isLoading: controller.isLoading.value,
+                  loadingText: 'Membuat backup...',
+                ),
 
-          const SizedBox(height: 12),
+                const SizedBox(height: 12),
 
-          _buildSettingsCard(
-            icon: Icons.restore_outlined,
-            title: 'Restore Data',
-            subtitle: 'Pulihkan data dari file backup JSON',
-            onTap: _handleRestore,
-            isLoading: controller.isLoading.value,
-            loadingText: 'Memulihkan data...',
-            isDestructive: true,
-          ),
+                _buildSettingsCard(
+                  icon: Icons.restore_outlined,
+                  title: 'Restore Data',
+                  subtitle: 'Pulihkan data dari file backup JSON',
+                  onTap: _handleRestore,
+                  isLoading: controller.isLoading.value,
+                  loadingText: 'Memulihkan data...',
+                  isDestructive: true,
+                ),
 
-          const SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-          // Info Section
-          _buildSectionHeader('Informasi'),
-          const SizedBox(height: 12),
+                // Info Section
+                _buildSectionHeader('Informasi'),
+                const SizedBox(height: 12),
 
-          _buildInfoCard(),
+                _buildInfoCard(),
 
-          const SizedBox(height: 24),
+                const SizedBox(height: 24),
 
-          // Danger Zone
-          _buildSectionHeader('Zona Bahaya'),
-          const SizedBox(height: 12),
+                // Danger Zone
+                _buildSectionHeader('Zona Bahaya'),
+                const SizedBox(height: 12),
 
-          _buildSettingsCard(
-            icon: Icons.delete_forever_outlined,
-            title: 'Reset Semua Data',
-            subtitle: 'Hapus semua data dan kembalikan ke default',
-            onTap: _handleResetAll,
-            isLoading: false,
-            isDestructive: true,
+                _buildSettingsCard(
+                  icon: Icons.delete_forever_outlined,
+                  title: 'Reset Semua Data',
+                  subtitle: 'Hapus semua data dan kembalikan ke default',
+                  onTap: _handleResetAll,
+                  isLoading: false,
+                  isDestructive: true,
+                ),
+              ],
+            ),
           ),
         ],
       ),
