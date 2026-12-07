@@ -16,11 +16,13 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    // Check if pushed from category card (has arguments)
+    // Check if pushed from category card or pocket card (has arguments)
     final args = Get.arguments;
     final isFromCategory = args is Map<String, dynamic> && args['categoryId'] != null;
+    final isFromPocket = args is Map<String, dynamic> && args['pocketId'] != null;
+    final isFromDeepLink = isFromCategory || isFromPocket;
 
-    // Apply category filter immediately if arguments exist
+    // Apply filter immediately if arguments exist
     if (isFromCategory) {
       final categoryId = args['categoryId'] as String?;
       final month = args['month'] as DateTime?;
@@ -30,12 +32,19 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
           controller.filterByCategory(categoryId, month);
         });
       }
+    } else if (isFromPocket) {
+      final pocketId = args['pocketId'] as String?;
+      if (pocketId != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          controller.filterByPocket(pocketId);
+        });
+      }
     }
 
-    // Clear filters when popping back from category-filtered view
+    // Clear filters when popping back from filtered view
     return WillPopScope(
       onWillPop: () async {
-        if (isFromCategory) {
+        if (isFromDeepLink) {
           controller.clearFilters();
         }
         return true;
@@ -46,7 +55,7 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
             SliverPageHeader(
               currentTab: 3,
               onFilterTap: () => _showFilterBottomSheet(context),
-              showBackButton: isFromCategory,
+              showBackButton: isFromDeepLink,
             ),
             // Search bar
             SliverToBoxAdapter(

@@ -67,6 +67,11 @@ class TransactionHistoryController extends GetxController {
       result = result.where((t) => t.targetId == currentCategoryId.value).toList();
     }
 
+    // Filter by pocket ID (for saving type) - use stored pocket ID (same field)
+    if (currentCategoryId.value != null && selectedType.value == TransactionType.saving) {
+      result = result.where((t) => t.targetId == currentCategoryId.value).toList();
+    }
+
     // Filter by date range
     if (startDate.value != null) {
       result = result.where((t) => t.date.isAfter(startDate.value!.subtract(const Duration(days: 1)))).toList();
@@ -121,6 +126,15 @@ class TransactionHistoryController extends GetxController {
     endDate.value = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
     // Store categoryId for filtering
     currentCategoryId.value = categoryId;
+    _applyFilters();
+  }
+
+  /// Set filter for specific pocket (called from savings view)
+  void filterByPocket(String pocketId) {
+    selectedType.value = TransactionType.saving;
+    startDate.value = null;
+    endDate.value = null;
+    currentCategoryId.value = pocketId; // Reuse the same field for pocket filtering
     _applyFilters();
   }
 

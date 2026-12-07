@@ -105,6 +105,7 @@ class SavingsView extends GetView<SavingsController> {
                           onEditTarget: () => controller.editPocket(p),
                           onDelete: () => controller.deletePocket(p),
                           onQuickSave: () => controller.quickSave(p),
+                          onTap: () => controller.viewPocketTransactions(p),
                         ),
                       ),
                     const SizedBox(height: 24),

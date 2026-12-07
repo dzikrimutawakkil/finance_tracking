@@ -12,6 +12,7 @@ class SavingPocketCard extends StatelessWidget {
   final VoidCallback onEditTarget;
   final VoidCallback onDelete;
   final VoidCallback onQuickSave;
+  final VoidCallback? onTap;
 
   const SavingPocketCard({
     Key? key,
@@ -19,6 +20,7 @@ class SavingPocketCard extends StatelessWidget {
     required this.onEditTarget,
     required this.onDelete,
     required this.onQuickSave,
+    this.onTap,
   }) : super(key: key);
 
   @override
@@ -51,7 +53,7 @@ class SavingPocketCard extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: onEditTarget,
+          onTap: onTap ?? onEditTarget,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(

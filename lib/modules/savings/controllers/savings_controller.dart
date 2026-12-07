@@ -133,4 +133,15 @@ class SavingsController extends GetxController {
   Future<void> reorderPockets(int oldIndex, int newIndex) async {
     await _repo.reorderPockets(oldIndex, newIndex);
   }
+
+  // ----------------------------------------------------------- lihat riwayat transaksi per kantong
+  Future<void> viewPocketTransactions(SavingPocketModel pocket) async {
+    // Push full-screen history view with pocket filter as arguments
+    await Get.toNamed(
+      '/transaction-history',
+      arguments: {
+        'pocketId': pocket.id,
+      },
+    );
+  }
 }
