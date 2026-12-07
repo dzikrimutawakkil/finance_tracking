@@ -572,7 +572,7 @@ class _TotalSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'terpakai ${CurrencyFormatter.format(spent, hide: hideAmounts)}',
+                  'Terpakai ${CurrencyFormatter.format(spent, hide: hideAmounts)}',
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: textColor,
