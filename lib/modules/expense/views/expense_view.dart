@@ -176,7 +176,7 @@ class ExpenseView extends GetView<ExpenseController> {
 
                     const SizedBox(height: 4),
                     Text(
-                      'Ketuk kartu untuk ubah limit. Tombol + untuk input cepat.',
+                      'Ketuk kartu untuk lihat riwayat. Tombol + untuk input cepat.',
                       style: textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant.withOpacity(0.7),
                       ),
@@ -792,7 +792,7 @@ class _AnimatedCategoryListState extends State<_AnimatedCategoryList>
                   child: BudgetCategoryCard(
                     category: c,
                     spent: widget.controller.spentFor(c.id),
-                    onTap: () => widget.controller.editLimit(c),
+                    onTap: () => widget.controller.viewCategoryTransactions(c),
                     onQuickAdd: () => widget.controller.quickAdd(c),
                   ),
                 ),

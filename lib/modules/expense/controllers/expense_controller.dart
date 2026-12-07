@@ -7,6 +7,8 @@ import '../../../core/widgets/amount_dialog.dart';
 import '../../../data/models/budget_category_model.dart';
 import '../../../data/models/transaction_model.dart';
 import '../../../data/repositories/finance_repository.dart';
+import '../../home/controllers/home_controller.dart';
+import '../../transaction_history/controllers/transaction_history_controller.dart';
 import '../views/manage_categories_view.dart';
 import '../views/widgets/category_form_dialog.dart';
 import '../views/widgets/quick_expense_dialog.dart';
@@ -47,7 +49,16 @@ class ExpenseController extends GetxController {
     selectedMonth.value = DateTime(m.year, m.month + 1);
   }
 
-  // ------------------------------------------------------------ kuota
+  // ------------------------------------------------------------ lihat riwayat transaksi per kategori
+  Future<void> viewCategoryTransactions(BudgetCategoryModel category) async {
+    final historyController = Get.find<TransactionHistoryController>();
+    historyController.filterByCategory(category.id, selectedMonth.value);
+    // Switch to history tab (index 3)
+    final homeController = Get.find<HomeController>();
+    homeController.changeTab(3);
+  }
+
+  // ------------------------------------------------------------ kuota (keep for manage categories)
   Future<void> editLimit(BudgetCategoryModel category) async {
     final value = await Get.dialog<int>(
       AmountDialog(

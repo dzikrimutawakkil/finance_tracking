@@ -33,6 +33,20 @@ class TransactionHistoryController extends GetxController {
     ever(endDate, (_) => _applyFilters());
   }
 
+  @override
+  void onReady() {
+    super.onReady();
+    // Check if we came from expense view with arguments (not just tab switch)
+    final args = Get.arguments;
+    if (args is Map<String, dynamic> && args['categoryId'] != null) {
+      final categoryId = args['categoryId'] as String?;
+      final month = args['month'] as DateTime?;
+      if (categoryId != null && month != null) {
+        filterByCategory(categoryId, month);
+      }
+    }
+  }
+
   void _applyFilters() {
     List<TransactionModel> result = _repo.transactions.toList();
 
@@ -45,6 +59,11 @@ class TransactionHistoryController extends GetxController {
     // Filter by type
     if (selectedType.value != 'all') {
       result = result.where((t) => t.type == selectedType.value).toList();
+    }
+
+    // Filter by category ID (for expense type) - use stored category ID
+    if (_currentCategoryId != null && selectedType.value == TransactionType.expense) {
+      result = result.where((t) => t.targetId == _currentCategoryId).toList();
     }
 
     // Filter by date range
@@ -91,7 +110,21 @@ class TransactionHistoryController extends GetxController {
     selectedType.value = 'all';
     startDate.value = null;
     endDate.value = null;
+    _currentCategoryId = null;
   }
+
+  /// Set filter for specific category and month (called from expense view)
+  void filterByCategory(String categoryId, DateTime month) {
+    selectedType.value = TransactionType.expense;
+    startDate.value = DateTime(month.year, month.month, 1);
+    endDate.value = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
+    // Store categoryId for filtering
+    _currentCategoryId = categoryId;
+    _applyFilters();
+  }
+
+  // Private field to store current category filter
+  String? _currentCategoryId;
 
   Future<void> editTransaction(TransactionModel transaction) async {
     final updated = await Get.toNamed(
