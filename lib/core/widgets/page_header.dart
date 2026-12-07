@@ -91,7 +91,7 @@ class PageHeader extends StatelessWidget {
       case 0:
         return 'Pengeluaran Bulanan';
       case 1:
-        return 'Tabungan / Spare';
+        return 'Tabungan';
       case 2:
         return 'Input Transaksi';
       case 3:
@@ -215,8 +215,8 @@ class SliverPageHeader extends StatelessWidget {
         automaticallyImplyLeading: false,
         flexibleSpace: FlexibleSpaceBar(
           titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
-          // For tab 3 (Transaction History), always left-align title
-          centerTitle: !(showBackButton || currentTab == 3),
+          // For tab 1 (Savings) and tab 3 (Transaction History), always left-align title
+          centerTitle: !(showBackButton || currentTab == 1 || currentTab == 3),
           title: Text(
             title ?? _getDefaultTitle(currentTab),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -247,7 +247,7 @@ class SliverPageHeader extends StatelessWidget {
                         onPressed: () => Get.back(),
                         tooltip: 'Kembali',
                       ),
-                    // For tab 3 (Transaction History), always left-align title
+                    // For tab 1 (Savings) and tab 3 (Transaction History), always left-align title
                     // For other tabs with back button, left-align; without back button, center
                     Expanded(
                       child: Text(
@@ -255,7 +255,7 @@ class SliverPageHeader extends StatelessWidget {
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
-                        textAlign: (showBackButton || currentTab == 3) ? TextAlign.left : TextAlign.center,
+                        textAlign: (showBackButton || currentTab == 1 || currentTab == 3) ? TextAlign.left : TextAlign.center,
                       ),
                     ),
                     if (actions != null)
@@ -278,7 +278,7 @@ class SliverPageHeader extends StatelessWidget {
       case 0:
         return 'Pengeluaran Bulanan';
       case 1:
-        return 'Tabungan / Spare';
+        return 'Tabungan';
       case 2:
         return 'Input Transaksi';
       case 3:
