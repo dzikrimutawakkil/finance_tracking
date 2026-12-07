@@ -14,6 +14,7 @@ class TransactionHistoryController extends GetxController {
   final RxString selectedType = 'all'.obs; // all, expense, saving, income
   final Rx<DateTime?> startDate = Rx<DateTime?>(null);
   final Rx<DateTime?> endDate = Rx<DateTime?>(null);
+  final Rx<String?> currentCategoryId = Rx<String?>(null);
 
   List<BudgetCategoryModel> get categories => _repo.categories.toList();
   List<SavingPocketModel> get pockets => _repo.pockets.toList();
@@ -62,8 +63,8 @@ class TransactionHistoryController extends GetxController {
     }
 
     // Filter by category ID (for expense type) - use stored category ID
-    if (_currentCategoryId != null && selectedType.value == TransactionType.expense) {
-      result = result.where((t) => t.targetId == _currentCategoryId).toList();
+    if (currentCategoryId.value != null && selectedType.value == TransactionType.expense) {
+      result = result.where((t) => t.targetId == currentCategoryId.value).toList();
     }
 
     // Filter by date range
@@ -110,7 +111,7 @@ class TransactionHistoryController extends GetxController {
     selectedType.value = 'all';
     startDate.value = null;
     endDate.value = null;
-    _currentCategoryId = null;
+    currentCategoryId.value = null;
   }
 
   /// Set filter for specific category and month (called from expense view)
@@ -119,12 +120,19 @@ class TransactionHistoryController extends GetxController {
     startDate.value = DateTime(month.year, month.month, 1);
     endDate.value = DateTime(month.year, month.month + 1, 0, 23, 59, 59);
     // Store categoryId for filtering
-    _currentCategoryId = categoryId;
+    currentCategoryId.value = categoryId;
     _applyFilters();
   }
 
-  // Private field to store current category filter
-  String? _currentCategoryId;
+  /// Set category filter from filter bottom sheet
+  void setCategoryFilter(String? categoryId) {
+    currentCategoryId.value = categoryId;
+    // If selecting a category, ensure type is expense
+    if (categoryId != null) {
+      selectedType.value = TransactionType.expense;
+    }
+    _applyFilters();
+  }
 
   Future<void> editTransaction(TransactionModel transaction) async {
     final updated = await Get.toNamed(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../../app/theme/app_theme.dart';
+import '../../../../core/constants/category_palette.dart';
 import '../../controllers/transaction_history_controller.dart';
 
 class FilterBottomSheet extends GetView<TransactionHistoryController> {
@@ -175,6 +176,45 @@ class FilterBottomSheet extends GetView<TransactionHistoryController> {
                         ),
                       ],
                     )),
+                    // Category filter (only for expense type)
+                    Obx(() {
+                      final isExpenseFilter = controller.selectedType.value == 'expense' || controller.selectedType.value == 'all';
+                      if (!isExpenseFilter) return const SizedBox.shrink();
+
+                      final categories = controller.categories;
+                      if (categories.isEmpty) return const SizedBox.shrink();
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 24),
+                          Text(
+                            'Kategori Pengeluaran',
+                            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 12),
+                          Obx(() => Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              _CategoryFilterChip(
+                                label: 'Semua Kategori',
+                                selected: controller.currentCategoryId.value == null,
+                                onTap: () => controller.setCategoryFilter(null),
+                                color: Theme.of(context).primaryColor,
+                              ),
+                              ...categories.map((cat) => _CategoryFilterChip(
+                                label: cat.name,
+                                icon: CategoryPalette.iconFor(cat.iconKey),
+                                color: Color(cat.colorValue),
+                                selected: controller.currentCategoryId.value == cat.id,
+                                onTap: () => controller.setCategoryFilter(cat.id),
+                              )),
+                            ],
+                          )),
+                        ],
+                      );
+                    }),
                   ],
                 ),
               ),
@@ -293,6 +333,51 @@ class _TypeFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return FilterChip(
       label: Text(label),
+      selected: selected,
+      onSelected: (_) => onTap(),
+      selectedColor: color.withOpacity(0.15),
+      checkmarkColor: color,
+      labelStyle: TextStyle(
+        color: selected ? color : context.onSurfaceVariant,
+        fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+      ),
+      side: BorderSide(
+        color: selected ? color : context.outlineVariant,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: context.surfaceContainerHighest,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    );
+  }
+}
+
+class _CategoryFilterChip extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _CategoryFilterChip({
+    Key? key,
+    required this.label,
+    this.icon,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return FilterChip(
+      label: Text(label),
+      avatar: icon != null
+          ? CircleAvatar(
+              radius: 12,
+              backgroundColor: color.withOpacity(0.15),
+              child: Icon(icon, color: color, size: 14),
+            )
+          : null,
       selected: selected,
       onSelected: (_) => onTap(),
       selectedColor: color.withOpacity(0.15),
