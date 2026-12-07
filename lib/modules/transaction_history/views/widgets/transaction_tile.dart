@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../../../../../app/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../data/models/transaction_model.dart';
-import '../../controllers/transaction_history_controller.dart';
 
 class TransactionTile extends StatelessWidget {
   final TransactionModel transaction;
@@ -29,15 +27,14 @@ class TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final controller = Get.find<TransactionHistoryController>();
     final isIncome = transaction.type == TransactionType.income;
     final amountColor = isIncome ? context.incomeColor : context.expenseColor;
     final amountPrefix = isIncome ? '+ ' : '- ';
 
-    return Obx(() {
-      final hide = controller.hideAmounts;
+    // Always show amounts in transaction history (never hide)
+    const bool hide = false;
 
-      return Card(
+    return Card(
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
@@ -152,6 +149,5 @@ class TransactionTile extends StatelessWidget {
           ),
         ),
       );
-    });
   }
 }

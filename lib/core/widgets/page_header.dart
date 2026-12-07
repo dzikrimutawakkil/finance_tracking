@@ -138,11 +138,7 @@ class PageHeader extends StatelessWidget {
       case 3: // Transaction History
         final historyController = Get.find<TransactionHistoryController>();
         return [
-          Obx(() => IconButton(
-                tooltip: historyController.hideAmounts ? 'Tampilkan nominal' : 'Sembunyikan nominal',
-                icon: Icon(historyController.hideAmounts ? Icons.visibility_off : Icons.visibility),
-                onPressed: historyController.toggleHideAmounts,
-              )),
+          // Filter button only - no hide amounts toggle for transaction history
           IconButton(
             tooltip: 'Filter',
             icon: const Icon(Icons.filter_list),
@@ -219,7 +215,8 @@ class SliverPageHeader extends StatelessWidget {
         automaticallyImplyLeading: false,
         flexibleSpace: FlexibleSpaceBar(
           titlePadding: const EdgeInsets.only(left: 16, bottom: 16),
-          centerTitle: !showBackButton,
+          // For tab 3 (Transaction History), always left-align title
+          centerTitle: !(showBackButton || currentTab == 3),
           title: Text(
             title ?? _getDefaultTitle(currentTab),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -249,16 +246,16 @@ class SliverPageHeader extends StatelessWidget {
                         icon: const Icon(Icons.arrow_back_rounded),
                         onPressed: () => Get.back(),
                         tooltip: 'Kembali',
-                      )
-                    else
-                      const SizedBox(width: 48),
+                      ),
+                    // For tab 3 (Transaction History), always left-align title
+                    // For other tabs with back button, left-align; without back button, center
                     Expanded(
                       child: Text(
                         title ?? _getDefaultTitle(currentTab),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
-                        textAlign: showBackButton ? TextAlign.left : TextAlign.center,
+                        textAlign: (showBackButton || currentTab == 3) ? TextAlign.left : TextAlign.center,
                       ),
                     ),
                     if (actions != null)
@@ -328,11 +325,7 @@ class SliverPageHeader extends StatelessWidget {
       case 3:
         final historyController = Get.find<TransactionHistoryController>();
         return [
-          Obx(() => IconButton(
-                tooltip: historyController.hideAmounts ? 'Tampilkan nominal' : 'Sembunyikan nominal',
-                icon: Icon(historyController.hideAmounts ? Icons.visibility_off : Icons.visibility),
-                onPressed: historyController.toggleHideAmounts,
-              )),
+          // Filter button only - no hide amounts toggle for transaction history
           IconButton(
             tooltip: 'Filter',
             icon: const Icon(Icons.filter_list),

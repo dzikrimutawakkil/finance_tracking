@@ -16,175 +16,201 @@ class TransactionHistoryView extends GetView<TransactionHistoryController> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverPageHeader(
-            currentTab: 3,
-            onFilterTap: () => _showFilterBottomSheet(context),
-          ),
-          // Search bar
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: TextField(
-                onChanged: controller.setSearchQuery,
-                decoration: InputDecoration(
-                  hintText: 'Cari catatan...',
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: Obx(() {
-                    if (controller.searchQuery.value.isNotEmpty) {
-                      return IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          controller.setSearchQuery('');
-                        },
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  }),
+    // Check if pushed from category card (has arguments)
+    final args = Get.arguments;
+    final isFromCategory = args is Map<String, dynamic> && args['categoryId'] != null;
+
+    // Apply category filter immediately if arguments exist
+    if (isFromCategory) {
+      final categoryId = args['categoryId'] as String?;
+      final month = args['month'] as DateTime?;
+      if (categoryId != null && month != null) {
+        // Use addPostFrameCallback to ensure controller is ready
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          controller.filterByCategory(categoryId, month);
+        });
+      }
+    }
+
+    // Clear filters when popping back from category-filtered view
+    return WillPopScope(
+      onWillPop: () async {
+        if (isFromCategory) {
+          controller.clearFilters();
+        }
+        return true;
+      },
+      child: Scaffold(
+        body: CustomScrollView(
+          slivers: [
+            SliverPageHeader(
+              currentTab: 3,
+              onFilterTap: () => _showFilterBottomSheet(context),
+              showBackButton: isFromCategory,
+            ),
+            // Search bar
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: TextField(
+                  onChanged: controller.setSearchQuery,
+                  decoration: InputDecoration(
+                    hintText: 'Cari catatan...',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: Obx(() {
+                      if (controller.searchQuery.value.isNotEmpty) {
+                        return IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            controller.setSearchQuery('');
+                          },
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    }),
+                  ),
                 ),
               ),
             ),
-          ),
-          // Type filter chips
-          SliverToBoxAdapter(
-            child: Obx(() => SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      _FilterChip(
-                        label: 'Semua',
-                        selected: controller.selectedType.value == 'all',
-                        onTap: () => controller.setType('all'),
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChip(
-                        label: 'Pengeluaran',
-                        selected: controller.selectedType.value == TransactionType.expense,
-                        onTap: () => controller.setType(TransactionType.expense),
-                        color: context.expenseColor,
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChip(
-                        label: 'Spare',
-                        selected: controller.selectedType.value == TransactionType.saving,
-                        onTap: () => controller.setType(TransactionType.saving),
-                        color: context.savingColor,
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChip(
-                        label: 'Pemasukan',
-                        selected: controller.selectedType.value == TransactionType.income,
-                        onTap: () => controller.setType(TransactionType.income),
-                        color: context.incomeColor,
-                      ),
-                    ],
-                  ),
-                )),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 8)),
-          // Date range indicator
-          SliverToBoxAdapter(
-            child: Obx(() {
-              if (controller.startDate.value != null || controller.endDate.value != null) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: context.primaryContainer,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+            // Type filter chips
+            SliverToBoxAdapter(
+              child: Obx(() => SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Row(
                       children: [
-                        Icon(Icons.date_range, size: 16, color: context.onPrimaryContainer),
+                        _FilterChip(
+                          label: 'Semua',
+                          selected: controller.selectedType.value == 'all',
+                          onTap: () => controller.setType('all'),
+                        ),
                         const SizedBox(width: 8),
-                        Text(
-                          _buildDateRangeLabel(),
-                          style: textTheme.bodySmall?.copyWith(color: context.onPrimaryContainer),
+                        _FilterChip(
+                          label: 'Pengeluaran',
+                          selected: controller.selectedType.value == TransactionType.expense,
+                          onTap: () => controller.setType(TransactionType.expense),
+                          color: context.expenseColor,
                         ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () {
-                            controller.startDate.value = null;
-                            controller.endDate.value = null;
-                          },
-                          style: TextButton.styleFrom(
-                            foregroundColor: context.onPrimaryContainer,
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(0, 0),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        const SizedBox(width: 8),
+                        _FilterChip(
+                          label: 'Spare',
+                          selected: controller.selectedType.value == TransactionType.saving,
+                          onTap: () => controller.setType(TransactionType.saving),
+                          color: context.savingColor,
+                        ),
+                        const SizedBox(width: 8),
+                        _FilterChip(
+                          label: 'Pemasukan',
+                          selected: controller.selectedType.value == TransactionType.income,
+                          onTap: () => controller.setType(TransactionType.income),
+                          color: context.incomeColor,
+                        ),
+                      ],
+                    ),
+                  )),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 8)),
+            // Date range indicator
+            SliverToBoxAdapter(
+              child: Obx(() {
+                if (controller.startDate.value != null || controller.endDate.value != null) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: context.primaryContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.date_range, size: 16, color: context.onPrimaryContainer),
+                          const SizedBox(width: 8),
+                          Text(
+                            _buildDateRangeLabel(),
+                            style: textTheme.bodySmall?.copyWith(color: context.onPrimaryContainer),
                           ),
-                          child: const Text('Hapus'),
-                        ),
-                      ],
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () {
+                              controller.startDate.value = null;
+                              controller.endDate.value = null;
+                            },
+                            style: TextButton.styleFrom(
+                              foregroundColor: context.onPrimaryContainer,
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(0, 0),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text('Hapus'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                );
-              }
-              return const SizedBox.shrink();
-            }),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 8)),
-          // Transaction list
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Obx(() {
-              final transactions = controller.filteredTransactions;
-
-              if (transactions.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.receipt_long_outlined,
-                          size: 80,
-                          color: context.onSurfaceVariant.withOpacity(0.3),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Belum ada transaksi',
-                          style: textTheme.titleMedium?.copyWith(color: context.onSurfaceVariant),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          controller.searchQuery.value.isNotEmpty
-                              ? 'Coba ubah kata kunci pencarian'
-                              : 'Transaksi akan muncul di sini setelah Anda mencatatnya',
-                          style: textTheme.bodyMedium?.copyWith(color: context.onSurfaceVariant.withOpacity(0.7)),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }
-
-              return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                itemCount: transactions.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
-                itemBuilder: (context, index) {
-                  final tx = transactions[index];
-                  return TransactionTile(
-                    transaction: tx,
-                    typeLabel: controller.getTypeLabel(tx.type),
-                    typeColor: controller.getTypeColor(tx.type),
-                    typeIcon: controller.getTypeIcon(tx.type),
-                    onTap: () => controller.editTransaction(tx),
-                    onDelete: () => controller.deleteTransaction(tx.id),
-                    getTargetName: _getTargetName,
                   );
-                },
-              );
-            }),
-          ),
-        ],
+                }
+                return const SizedBox.shrink();
+              }),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 8)),
+            // Transaction list
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Obx(() {
+                final transactions = controller.filteredTransactions;
+
+                if (transactions.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            size: 80,
+                            color: context.onSurfaceVariant.withOpacity(0.3),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Belum ada transaksi',
+                            style: textTheme.titleMedium?.copyWith(color: context.onSurfaceVariant),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            controller.searchQuery.value.isNotEmpty
+                                ? 'Coba ubah kata kunci pencarian'
+                                : 'Transaksi akan muncul di sini setelah Anda mencatatnya',
+                            style: textTheme.bodyMedium?.copyWith(color: context.onSurfaceVariant.withOpacity(0.7)),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                return ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  itemCount: transactions.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final tx = transactions[index];
+                    return TransactionTile(
+                      transaction: tx,
+                      typeLabel: controller.getTypeLabel(tx.type),
+                      typeColor: controller.getTypeColor(tx.type),
+                      typeIcon: controller.getTypeIcon(tx.type),
+                      onTap: () => controller.editTransaction(tx),
+                      onDelete: () => controller.deleteTransaction(tx.id),
+                      getTargetName: _getTargetName,
+                    );
+                  },
+                );
+              }),
+            ),
+          ],
+        ),
       ),
     );
   }
