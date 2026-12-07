@@ -515,7 +515,7 @@ class _TotalSummaryCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('Total Pengeluaran', style: textTheme.titleSmall),
+                  child: Text('Sisa Limit', style: textTheme.titleSmall),
                 ),
                 const SizedBox(width: 8),
                 // Hide/Show Toggle Button (INSIDE CARD)
@@ -527,14 +527,14 @@ class _TotalSummaryCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              CurrencyFormatter.format(spent, hide: hideAmounts),
+              CurrencyFormatter.format(remaining, hide: hideAmounts),
               style: textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.w800,
-                color: isOver ? context.expenseColor : null,
+                color: isOver ? context.expenseColor : context.incomeColor,
               ),
             ),
             Text(
-              'dari pagu ${CurrencyFormatter.format(limit, hide: hideAmounts)}',
+              'dari limit ${CurrencyFormatter.format(limit, hide: hideAmounts)}',
               style: textTheme.bodyMedium?.copyWith(color: context.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
@@ -572,9 +572,7 @@ class _TotalSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  isOver
-                      ? 'Melebihi pagu ${CurrencyFormatter.format(-remaining, hide: hideAmounts)}'
-                      : 'Sisa pagu ${CurrencyFormatter.format(remaining, hide: hideAmounts)}',
+                  'terpakai ${CurrencyFormatter.format(spent, hide: hideAmounts)}',
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: textColor,

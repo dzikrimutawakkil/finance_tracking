@@ -1,5 +1,5 @@
-name: dompet_rencana
-description: Dompet Rencana 2027 - Personal finance & goal tracker (offline-first).
+name: expense_limiter
+description: Expense Limiter - Expense limiter & budget tracker (offline-first).
 publish_to: 'none'
 version: 1.0.0+1
 
